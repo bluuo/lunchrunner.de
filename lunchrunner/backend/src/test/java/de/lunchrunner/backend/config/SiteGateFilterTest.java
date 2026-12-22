@@ -25,7 +25,7 @@ class SiteGateFilterTest {
     @Test
     void sperrtSeiteOhneCookieUmAufGate() throws Exception {
         MockHttpServletResponse res = run("/");
-        assertThat(res.getRedirectedUrl()).isEqualTo("/gate");
+        assertThat(res.getRedirectedUrl()).isEqualTo("/gate.html");
     }
 
     @Test
