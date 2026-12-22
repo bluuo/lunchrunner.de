@@ -75,3 +75,26 @@ const LR = (() => {
 
   return { money, esc, api, toast, deviceId, optionsText, priceOf, todayBerlin };
 })();
+
+
+/* Farbschema: hell, dunkel oder System. Auswahl bleibt im Browser gespeichert. */
+(() => {
+  const KEY = "lr_theme";
+  const systemDark = () => window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const current = () => document.documentElement.getAttribute("data-theme") || (systemDark() ? "dark" : "light");
+  function paint() {
+    const btn = document.getElementById("themeToggle");
+    if (!btn) return;
+    const dark = current() === "dark";
+    btn.textContent = dark ? "☀" : "☾";
+    btn.setAttribute("aria-label", dark ? "Hell anzeigen" : "Dunkel anzeigen");
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest || !e.target.closest("#themeToggle")) return;
+    const next = current() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(KEY, next); } catch (err) { /* ohne Speicher gilt die Auswahl nur für diese Sitzung */ }
+    paint();
+  });
+  paint();
+})();

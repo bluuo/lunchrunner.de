@@ -29,6 +29,7 @@
     state.products = products;
     state.settings = settings;
     renderTexts();
+    popular = await api("/products/popular?days=30&limit=8").catch(() => []);
     renderProducts();
   }
 
@@ -107,24 +108,70 @@
   }
 
   // ---------- Sortiment ----------
+  const FAV_KEY = "lr_favs";
+  let popular = [];
+  let query = "";
+
+  function favs() {
+    try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; }
+  }
+  function isFav(id) {
+    return favs().includes(id);
+  }
+  function toggleFav(id) {
+    const list = favs();
+    const i = list.indexOf(id);
+    if (i >= 0) list.splice(i, 1); else list.push(id);
+    localStorage.setItem(FAV_KEY, JSON.stringify(list));
+    renderProducts();
+  }
+
   function renderProducts() {
     const wrap = document.getElementById("products");
     if (!state.products.length) {
       wrap.innerHTML = '<div class="panel empty">Noch keine Produkte im Sortiment.</div>';
       return;
     }
-    wrap.innerHTML = state.products.map(productCard).join("");
-    wrap.querySelectorAll("article.card").forEach((card) => {
+    const q = query.trim().toLowerCase();
+    const matches = (p) => !q || [p.name, p.category, p.unit, p.description]
+      .some((x) => String(x || "").toLowerCase().includes(q));
+    const filtered = state.products.filter(matches);
+    const favItems = state.products.filter((p) => isFav(p.id));
+    const popItems = popular.map((r) => byId(r.productId)).filter(Boolean).slice(0, 8);
+    const shelf = (title, hint, items) => items.length
+      ? `<section class="shelf"><div class="shelf-head"><h3>${title}</h3><span class="muted small">${hint}</span></div><div class="products">${items.map((p) => productCard(p)).join("")}</div></section>`
+      : "";
+    const top = q ? "" :
+      shelf("♥ Meine Favoriten", "nur auf diesem Gerät", favItems) +
+      shelf("Meist bestellt", "letzte 30 Tage", popItems);
+    const title = q ? `Treffer für „${esc(query.trim())}“` : "Alle Produkte";
+    const grid = filtered.length
+      ? filtered.map((p) => productCard(p)).join("")
+      : '<div class="panel empty" style="grid-column:1/-1">Nichts gefunden. Fehlt ein Produkt? Unten kannst du einen Wunsch melden.</div>';
+    wrap.innerHTML = `${top}
+      <section class="shelf">
+        <div class="shelf-head"><h3>${title}</h3><span class="muted small">${filtered.length} von ${state.products.length}</span></div>
+        <div class="products">${grid}</div>
+      </section>`;
+    bindCards(wrap);
+  }
+
+  function bindCards(root) {
+    root.querySelectorAll("article.card").forEach((card) => {
       card.addEventListener("input", () => updateCardPrice(card));
       card.addEventListener("change", () => updateCardPrice(card));
       card.querySelector(".qty-minus").addEventListener("click", () => changeQty(card, -1));
       card.querySelector(".qty-plus").addEventListener("click", () => changeQty(card, +1));
       card.querySelector(".add-btn").addEventListener("click", () => addToCart(card));
+      card.querySelector("[data-fav]").addEventListener("click", () => toggleFav(card.dataset.id));
       updateCardPrice(card);
     });
   }
 
   function productCard(p) {
+    const fav = isFav(p.id);
+    // Eindeutiger Name je Karte: sonst teilen sich Favoriten-, Meist- und Gesamtliste eine Radio-Gruppe
+    const uid = Math.random().toString(36).slice(2, 8);
     const media = p.imageUrl
       ? `<img src="${esc(p.imageUrl)}" alt="${esc(p.name)}" loading="lazy">`
       : "🥗";
@@ -132,26 +179,30 @@
       const type = g.type === "multi" ? "checkbox" : "radio";
       const inputs = g.values.map((v) => `
         <label class="opt">
-          <span><input type="${type}" name="g-${esc(p.id)}-${esc(g.id)}" value="${esc(v.label)}" data-group="${esc(g.id)}">${esc(v.label)}</span>
+          <span><input type="${type}" name="g-${uid}-${esc(g.id)}" value="${esc(v.label)}" data-group="${esc(g.id)}">${esc(v.label)}</span>
           <span class="delta">${Number(v.priceDelta) > 0 ? "+" + money.format(v.priceDelta) : ""}</span>
         </label>`).join("");
       return `<fieldset class="opt-group"><legend>${esc(g.label)}${g.required ? '<span class="req">*</span>' : ""}</legend>${inputs}</fieldset>`;
     }).join("");
     return `
       <article class="card" data-id="${esc(p.id)}">
-        <div class="media">${media}</div>
+        <div class="media">${media}
+          <button type="button" class="fav-btn${fav ? " on" : ""}" data-fav aria-pressed="${fav}" aria-label="Als Favorit markieren">${fav ? "♥" : "♡"}</button>
+        </div>
         <div class="body">
           <div class="title"><h3>${esc(p.name)}</h3><span class="price">${money.format(p.price)}</span></div>
           <div class="meta">${esc(p.unit)}${p.category ? " · " + esc(p.category) : ""}</div>
-          ${p.description ? `<p class="desc">${esc(p.description)}</p>` : ""}
           ${groups}
           <div class="add-row">
-            <div class="stepper">
-              <button type="button" class="qty-minus" aria-label="weniger">−</button>
-              <span class="qty">1</span>
-              <button type="button" class="qty-plus" aria-label="mehr">+</button>
+            <div class="qty-row">
+              <div class="stepper">
+                <button type="button" class="qty-minus" aria-label="weniger">−</button>
+                <span class="qty">1</span>
+                <button type="button" class="qty-plus" aria-label="mehr">+</button>
+              </div>
+              <span class="line-price">${money.format(p.price)}</span>
             </div>
-            <button type="button" class="btn primary add-btn">Hinzufügen · <span class="line-price">${money.format(p.price)}</span></button>
+            <button type="button" class="btn primary add-btn">In den Warenkorb</button>
           </div>
         </div>
       </article>`;
@@ -189,7 +240,6 @@
       toast(`Bitte wähle: ${missing.label}`, true);
       return;
     }
-    // Gleiche Position (Produkt + Optionen) zusammenführen
     const key = JSON.stringify([product.id, sortedSelections(selections)]);
     const existing = state.cart.find((c) => JSON.stringify([c.productId, sortedSelections(c.selections)]) === key);
     if (existing) {
@@ -440,6 +490,7 @@
       renderCart();
     });
     document.getElementById("changeNameBtn").addEventListener("click", () => openNameDialog(null));
+    document.getElementById("productSearch").addEventListener("input", (e) => { query = e.target.value; renderProducts(); });
     document.getElementById("cbOpen").addEventListener("click", () => document.getElementById("cart").scrollIntoView({ behavior: "smooth", block: "start" }));
     document.getElementById("nameForm").addEventListener("submit", (e) => {
       e.preventDefault();

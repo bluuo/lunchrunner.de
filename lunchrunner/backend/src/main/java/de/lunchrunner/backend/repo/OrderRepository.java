@@ -9,5 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface OrderRepository extends JpaRepository<OrderEntity, UUID> {
     List<OrderEntity> findByOrderDateOrderByCustomerNameAsc(LocalDate orderDate);
+    List<OrderEntity> findByOrderDateGreaterThanEqual(LocalDate from);
     Optional<OrderEntity> findFirstByDeviceIdAndOrderDate(UUID deviceId, LocalDate orderDate);
 }

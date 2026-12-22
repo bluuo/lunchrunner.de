@@ -10,6 +10,7 @@ import de.lunchrunner.backend.model.OrderCalculator.ItemRequest;
 import de.lunchrunner.backend.model.OrderCalculator.ProductSnapshot;
 import de.lunchrunner.backend.model.Options;
 import de.lunchrunner.backend.model.OrderWindow;
+import de.lunchrunner.backend.model.Popularity;
 import de.lunchrunner.backend.model.ShoppingList;
 import de.lunchrunner.backend.repo.*;
 import de.lunchrunner.backend.web.ApiException;
@@ -59,6 +60,15 @@ public class OrderService {
 
     public OrderDto mine(LocalDate date, UUID deviceId) {
         return orders.findFirstByDeviceIdAndOrderDate(deviceId, date).map(o -> toDto(o, deviceId)).orElse(null);
+    }
+
+    public List<Popularity.Ranked> popular(int days, int limit) {
+        int window = Math.min(Math.max(days, 1), 365);
+        LocalDate from = today().minusDays(window);
+        List<List<OrderCalculator.Item>> all = orders.findByOrderDateGreaterThanEqual(from).stream()
+                .map(this::items)
+                .toList();
+        return Popularity.rank(all, Math.min(Math.max(limit, 1), 50));
     }
 
     public ShoppingList.Summary summary(LocalDate date) {

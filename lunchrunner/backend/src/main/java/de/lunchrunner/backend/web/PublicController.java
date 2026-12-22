@@ -1,6 +1,7 @@
 package de.lunchrunner.backend.web;
 
 import de.lunchrunner.backend.model.OrderCalculator;
+import de.lunchrunner.backend.model.Popularity;
 import de.lunchrunner.backend.model.OrderWindow;
 import de.lunchrunner.backend.model.ShoppingList;
 import de.lunchrunner.backend.service.FeedbackService;
@@ -67,6 +68,12 @@ public class PublicController {
     @GetMapping("/products")
     public List<ProductDto> products() {
         return products.listPublic();
+    }
+
+    @GetMapping("/products/popular")
+    public List<Popularity.Ranked> popular(@RequestParam(defaultValue = "30") int days,
+                                           @RequestParam(defaultValue = "8") int limit) {
+        return orders.popular(days, limit);
     }
 
     @GetMapping("/settings")
