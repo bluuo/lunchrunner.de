@@ -81,7 +81,7 @@ public class SiteGateFilter extends OncePerRequestFilter implements Ordered {
             response.getWriter().write("{\"error\":\"Passwort erforderlich.\"}");
             return;
         }
-        response.sendRedirect("/gate");
+        response.sendRedirect("/gate.html");
     }
 
     static String cookieValue(HttpServletRequest request) {
