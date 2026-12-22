@@ -584,9 +584,64 @@
         o.start(t0 + start);
         o.stop(t0 + start + dur + 0.02);
       };
+      if (kind === "open") {
+        const o = luckyAudio.createOscillator();
+        const g = luckyAudio.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(160, t0);
+        o.frequency.exponentialRampToValueAtTime(1300, t0 + 0.6);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.12, t0 + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72);
+        o.connect(g);
+        g.connect(luckyAudio.destination);
+        o.start(t0);
+        o.stop(t0 + 0.75);
+      }
       if (kind === "tick") tone(1500, 0, 0.035, "square", 0.04);
       if (kind === "win") [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.08, 0.3, "triangle", 0.16));
     } catch { /* ohne Audio bleibt die Animation stumm */ }
+  }
+
+  // Kiste zeigen: jede Runde beginnt mit einer geschlossenen Kiste
+  function showLuckyBox() {
+    if (!state.products.length) return;
+    const dlg = document.getElementById("luckyDialog");
+    cancelAnimationFrame(luckyRaf);
+    clearTimeout(luckyGuard);
+    luckySpinning = false;
+    luckyPicked = null;
+    document.getElementById("luckyBox").classList.remove("opening");
+    const stage = document.getElementById("luckyBoxStage");
+    stage.classList.remove("leaving", "hidden");
+    const win = document.getElementById("luckyWindow");
+    win.classList.add("hidden");
+    win.classList.remove("fade-in");
+    document.getElementById("luckyResult").innerHTML = "";
+    setLuckyButtons(false);
+    if (!dlg.open) dlg.showModal();
+  }
+
+  // Öffnen: Deckel springt auf, die Kiste verblasst, der Streifen übernimmt und dreht sich
+  function openLuckyBox() {
+    const box = document.getElementById("luckyBox");
+    const dlg = document.getElementById("luckyDialog");
+    if (box.classList.contains("opening") || luckySpinning || !dlg.open) return;
+    box.classList.add("opening");
+    sound("open");
+    setTimeout(() => {
+      if (!dlg.open) return;
+      const stage = document.getElementById("luckyBoxStage");
+      stage.classList.add("leaving");
+      setTimeout(() => {
+        if (!dlg.open) return;
+        stage.classList.add("hidden");
+        const win = document.getElementById("luckyWindow");
+        win.classList.remove("hidden");
+        win.classList.add("fade-in");
+        spin();
+      }, 380);
+    }, 950);
   }
 
   function luckyPool() {
@@ -687,12 +742,9 @@
       muteBtn.setAttribute("aria-label", luckyMuted ? "Ton an" : "Ton aus");
     };
     paintMute();
-    document.getElementById("luckyBtn").addEventListener("click", () => {
-      if (!state.products.length) return;
-      if (!dlg.open) dlg.showModal();
-      spin();
-    });
-    document.getElementById("luckyAgain").addEventListener("click", spin);
+    document.getElementById("luckyBtn").addEventListener("click", showLuckyBox);
+    document.getElementById("luckyBox").addEventListener("click", openLuckyBox);
+    document.getElementById("luckyAgain").addEventListener("click", showLuckyBox);
     document.getElementById("luckyAdd").addEventListener("click", luckyAdd);
     document.getElementById("luckyClose").addEventListener("click", () => dlg.close());
     muteBtn.addEventListener("click", () => {
