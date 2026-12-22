@@ -397,3 +397,16 @@ footer.site a:hover { color: var(--ink); }
 }
 .fav-btn:hover { color: var(--brand); }
 .fav-btn.on { color: var(--brand); }
+
+
+/* ---------- Erfundene Stimmen (Satire, gekennzeichnet) ---------- */
+.fiction-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.fiction-card {
+  display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: start;
+  background: var(--surface-2); border: 1px dashed var(--line-strong); border-radius: var(--radius); padding: 12px;
+}
+.fiction-card img { width: 64px; height: 64px; border-radius: 16px; }
+.fc-body { display: grid; gap: 5px; }
+.fc-body p { font-size: .88rem; color: var(--ink-soft); font-style: italic; }
+.fc-body b { font-size: .84rem; color: var(--ink); }
+.tag { justify-self: start; font-size: .68rem; font-weight: 750; text-transform: uppercase; letter-spacing: .06em; padding: 2px 8px; border-radius: 999px; background: var(--warn-soft); color: var(--warn); }
