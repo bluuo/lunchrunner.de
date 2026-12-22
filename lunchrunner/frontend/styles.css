@@ -507,3 +507,26 @@ footer.site a:hover { color: var(--ink); }
   .search-row { flex-wrap: wrap; }
   .search-row .lucky-btn { width: 100%; }
 }
+
+
+/* ---------- Lucky: Kiste vor dem Öffnen ---------- */
+.lk-stage { display: grid; justify-items: center; gap: 12px; padding: 14px 0 10px; transition: opacity .38s ease, transform .38s ease; }
+.lk-stage.leaving { opacity: 0; transform: scale(.9); }
+.lk-box {
+  all: unset; box-sizing: border-box; display: block; cursor: pointer; width: min(300px, 70vw);
+  border-radius: 24px; transition: transform .25s ease;
+}
+.lk-box:hover { transform: translateY(-3px) scale(1.02); }
+.lk-box:focus-visible { outline: 3px solid var(--brand); outline-offset: 8px; }
+.lk-box svg { width: 100%; height: auto; display: block; overflow: visible; }
+.lk-box .glow { opacity: .45; transform-box: fill-box; transform-origin: center; animation: lkpulse 2.4s ease-in-out infinite; }
+.lk-box .lid { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .9, .25, 1.15); }
+.lk-box .body-light { opacity: 0; transition: opacity .4s .15s; }
+.lk-box.opening { transform: scale(1.06); transition: transform .35s ease; }
+.lk-box.opening .lid { transform: translateY(-46px) rotate(-16deg); }
+.lk-box.opening .body-light { opacity: 1; }
+.lk-box.opening .glow { opacity: 1; animation: none; transform: scale(1.6); transition: transform .8s ease, opacity .8s ease; }
+.lk-hint { color: var(--muted); font-size: .9rem; }
+.lk-window.fade-in { animation: lkfade .45s ease both; }
+@keyframes lkpulse { 0%, 100% { transform: scale(1); opacity: .4; } 50% { transform: scale(1.06); opacity: .7; } }
+@keyframes lkfade { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
