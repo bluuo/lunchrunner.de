@@ -1,111 +1,169 @@
 package de.lunchrunner.backend.service;
 
-import de.lunchrunner.backend.data.entity.OrderEntity;
-import de.lunchrunner.backend.data.entity.ProductEntity;
-import de.lunchrunner.backend.data.repository.OrderRepository;
-import de.lunchrunner.backend.data.repository.ProductRepository;
-import de.lunchrunner.backend.model.order.OrderItemSnapshot;
-import de.lunchrunner.backend.web.dto.OrderRequest;
-import de.lunchrunner.backend.web.dto.OrderResponse;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import de.lunchrunner.backend.config.AppProperties;
+import de.lunchrunner.backend.domain.OrderEntity;
+import de.lunchrunner.backend.domain.ProductEntity;
+import de.lunchrunner.backend.model.OrderCalculator;
+import de.lunchrunner.backend.model.OrderCalculator.ItemRequest;
+import de.lunchrunner.backend.model.OrderCalculator.ProductSnapshot;
+import de.lunchrunner.backend.model.Options;
+import de.lunchrunner.backend.model.OrderWindow;
+import de.lunchrunner.backend.model.ShoppingList;
+import de.lunchrunner.backend.repo.*;
+import de.lunchrunner.backend.web.ApiException;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.UUID;
 
 @Service
-@Transactional
 public class OrderService {
 
-    private final OrderRepository orderRepository;
-    private final ProductRepository productRepository;
-    private final PriceCalculationService priceCalculationService;
+    public record OrderDto(UUID id, String customerName, LocalDate date, List<OrderCalculator.Item> items,
+                           java.math.BigDecimal total, boolean mine) {}
 
-    public OrderService(OrderRepository orderRepository,
-                        ProductRepository productRepository,
-                        PriceCalculationService priceCalculationService) {
-        this.orderRepository = orderRepository;
-        this.productRepository = productRepository;
-        this.priceCalculationService = priceCalculationService;
+    private final OrderRepository orders;
+    private final ProductRepository products;
+    private final IdentityService identity;
+    private final SettingsService settings;
+    private final ObjectMapper mapper;
+    private final ZoneId zone;
+
+    public OrderService(OrderRepository orders, ProductRepository products, IdentityService identity,
+                        SettingsService settings, ObjectMapper mapper, AppProperties props) {
+        this.orders = orders;
+        this.products = products;
+        this.identity = identity;
+        this.settings = settings;
+        this.mapper = mapper;
+        this.zone = ZoneId.of(props.timezone());
     }
 
-    @Transactional(readOnly = true)
-    public List<OrderResponse> listOrders() {
-        return orderRepository.findAllByOrderByCreatedAtAsc().stream()
-                .map(this::toResponse)
+    public LocalDate today() {
+        return ZonedDateTime.now(zone).toLocalDate();
+    }
+
+    public List<OrderDto> list(LocalDate date, UUID viewer) {
+        return orders.findByOrderDateOrderByCustomerNameAsc(date).stream()
+                .map(o -> toDto(o, viewer))
                 .toList();
     }
 
-    public OrderResponse createOrder(OrderRequest request, UUID deviceId) {
-        List<ProductEntity> products = productRepository.findAll();
-        String currency = request.getCurrencyCode() == null || request.getCurrencyCode().isBlank()
-                ? "EUR"
-                : request.getCurrencyCode();
-        OrderCalculationResult calculationResult = priceCalculationService.calculate(products, request.getItems(), currency);
-
-        OrderEntity entity = new OrderEntity();
-        entity.setDeviceId(deviceId);
-        entity.setCustomerName(request.getCustomerName());
-        entity.setItems(calculationResult.items());
-        entity.setTotalPriceGross(calculationResult.totalPriceGross());
-        entity.setCurrencyCode(calculationResult.currencyCode());
-
-        OrderEntity saved = orderRepository.save(entity);
-        return toResponse(saved);
+    public OrderDto mine(LocalDate date, UUID deviceId) {
+        return orders.findFirstByDeviceIdAndOrderDate(deviceId, date).map(o -> toDto(o, deviceId)).orElse(null);
     }
 
-    public OrderResponse updateOrder(String id, OrderRequest request, UUID deviceId) {
-        UUID uuid = parseUuid(id);
-        OrderEntity entity = orderRepository.findById(uuid)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
-        if (!entity.getDeviceId().equals(deviceId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only modify your own orders");
+    public ShoppingList.Summary summary(LocalDate date) {
+        List<List<OrderCalculator.Item>> all = orders.findByOrderDateOrderByCustomerNameAsc(date).stream()
+                .map(this::items)
+                .toList();
+        return ShoppingList.build(all);
+    }
+
+    @Transactional
+    public OrderDto create(UUID deviceId, List<ItemRequest> requests) {
+        requireOpen();
+        String name = identity.nameFor(deviceId);
+        if (name == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Bitte zuerst deinen Namen angeben.");
         }
-        List<ProductEntity> products = productRepository.findAll();
-        String currency = request.getCurrencyCode() == null || request.getCurrencyCode().isBlank()
-                ? entity.getCurrencyCode()
-                : request.getCurrencyCode();
-        OrderCalculationResult calculationResult = priceCalculationService.calculate(products, request.getItems(), currency);
-
-        entity.setCustomerName(request.getCustomerName());
-        entity.setItems(calculationResult.items());
-        entity.setTotalPriceGross(calculationResult.totalPriceGross());
-        entity.setCurrencyCode(calculationResult.currencyCode());
-
-        return toResponse(orderRepository.save(entity));
-    }
-
-    public void deleteOrder(String id, UUID deviceId) {
-        UUID uuid = parseUuid(id);
-        OrderEntity entity = orderRepository.findById(uuid)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
-        if (!entity.getDeviceId().equals(deviceId)) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only modify your own orders");
+        LocalDate date = today();
+        if (orders.findFirstByDeviceIdAndOrderDate(deviceId, date).isPresent()) {
+            throw new ApiException(HttpStatus.CONFLICT, "Du hast heute schon bestellt. Du kannst deine Bestellung ändern.");
         }
-        orderRepository.delete(entity);
+        OrderCalculator.Result result = calculate(requests);
+        OrderEntity saved = orders.save(new OrderEntity(UUID.randomUUID(), deviceId, name, toJson(result.items()),
+                result.total(), date));
+        return toDto(saved, deviceId);
     }
 
-    private UUID parseUuid(String id) {
+    @Transactional
+    public OrderDto update(UUID orderId, UUID deviceId, List<ItemRequest> requests) {
+        OrderEntity order = ownOpenOrder(orderId, deviceId);
+        OrderCalculator.Result result = calculate(requests);
+        order.setItems(toJson(result.items()));
+        order.setTotalGross(result.total());
+        orders.save(order);
+        return toDto(order, deviceId);
+    }
+
+    @Transactional
+    public void delete(UUID orderId, UUID deviceId) {
+        OrderEntity order = ownOpenOrder(orderId, deviceId);
+        orders.delete(order);
+    }
+
+    private OrderEntity ownOpenOrder(UUID orderId, UUID deviceId) {
+        OrderEntity order = orders.findById(orderId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Bestellung nicht gefunden."));
+        if (!order.getDeviceId().equals(deviceId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Nur die eigene Bestellung kann geändert werden.");
+        }
+        if (!order.getOrderDate().equals(today())) {
+            throw new ApiException(HttpStatus.CONFLICT, "Diese Bestellung ist abgeschlossen.");
+        }
+        requireOpen();
+        return order;
+    }
+
+    private void requireOpen() {
+        OrderWindow.State state = settings.windowState(ZonedDateTime.now(zone));
+        if (!state.open()) {
+            throw new ApiException(HttpStatus.CONFLICT, state.message());
+        }
+    }
+
+    private OrderCalculator.Result calculate(List<ItemRequest> requests) {
+        List<UUID> ids = requests == null ? List.of() : requests.stream()
+                .map(ItemRequest::productId)
+                .filter(java.util.Objects::nonNull)
+                .distinct()
+                .toList();
+        Map<UUID, ProductSnapshot> snapshots = new HashMap<>();
+        for (ProductEntity p : products.findAllById(ids)) {
+            snapshots.put(p.getId(), snapshot(p));
+        }
+        return OrderCalculator.calculate(requests, snapshots);
+    }
+
+    private ProductSnapshot snapshot(ProductEntity p) {
+        return new ProductSnapshot(p.getId(), p.getName(), p.getUnit(), p.getPriceGross(), p.isActive(), parseOptions(p.getOptionsDefinition()));
+    }
+
+    private Options.Definition parseOptions(String json) {
         try {
-            return UUID.fromString(id);
-        } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid identifier supplied");
+            return mapper.readValue(json, Options.Definition.class);
+        } catch (Exception e) {
+            return Options.Definition.empty();
         }
     }
 
-    private OrderResponse toResponse(OrderEntity entity) {
-        List<OrderItemSnapshot> items = entity.getItems();
-        return new OrderResponse(
-                entity.getId().toString(),
-                entity.getDeviceId().toString(),
-                entity.getCustomerName(),
-                items,
-                entity.getTotalPriceGross(),
-                entity.getCurrencyCode(),
-                entity.getCreatedAt(),
-                entity.getUpdatedAt()
-        );
+    private OrderDto toDto(OrderEntity order, UUID viewer) {
+        return new OrderDto(order.getId(), order.getCustomerName(), order.getOrderDate(), items(order),
+                order.getTotalGross(), order.getDeviceId().equals(viewer));
+    }
+
+    private List<OrderCalculator.Item> items(OrderEntity order) {
+        try {
+            return mapper.readValue(order.getItems(), new TypeReference<List<OrderCalculator.Item>>() {});
+        } catch (Exception e) {
+            throw new IllegalStateException("Bestellung ist beschädigt: " + order.getId(), e);
+        }
+    }
+
+    private String toJson(Object value) {
+        try {
+            return mapper.writeValueAsString(value);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
     }
 }

@@ -1,26 +1,41 @@
 server:
   port: ${PORT:3000}
   forward-headers-strategy: native
+
 spring:
   application:
-    name: lunchrunner-backend
+    name: lunchrunner
   datasource:
-    driver-class-name: org.postgresql.Driver
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/lunchrunner}
+    username: ${SPRING_DATASOURCE_USERNAME:lunchrunner}
+    password: ${SPRING_DATASOURCE_PASSWORD:lunchrunner}
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: none
     properties:
       hibernate:
-        format_sql: true
         jdbc:
           time_zone: UTC
-  jackson:
-    default-property-inclusion: non_null
   flyway:
     enabled: true
-    baseline-on-migrate: true
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 2MB
+  jackson:
+    default-property-inclusion: non_null
+
+lunchrunner:
+  timezone: ${LUNCHRUNNER_TIMEZONE:Europe/Berlin}
+  ip-salt: ${LUNCHRUNNER_IP_SALT:change-me-in-portainer}
+  upload-dir: ${LUNCHRUNNER_UPLOAD_DIR:/data/uploads}
+  admin-role: lunchrunner-admin
+  keycloak:
+    issuer: ${LUNCHRUNNER_KEYCLOAK_ISSUER:https://auth.barborka.de/realms/lunchrunner}
+    jwks-uri: ${LUNCHRUNNER_KEYCLOAK_JWKS:https://auth.barborka.de/realms/lunchrunner/protocol/openid-connect/certs}
+
 logging:
   level:
     root: INFO
-    org.springframework.web: INFO

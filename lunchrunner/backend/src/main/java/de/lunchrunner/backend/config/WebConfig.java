@@ -1,33 +1,30 @@
 package de.lunchrunner.backend.config;
 
+import java.nio.file.Path;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.CorsRegistry;
+import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
 
-    private final ApplicationProperties properties;
+    private final AppProperties props;
 
-    public WebConfig(ApplicationProperties properties) {
-        this.properties = properties;
+    public WebConfig(AppProperties props) {
+        this.props = props;
     }
 
     @Override
-    public void addCorsMappings(CorsRegistry registry) {
-        String origin = properties.getCorsOrigin();
-        registry.addMapping("/api/**")
-                .allowedOrigins(origin)
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
-                .allowedHeaders("*")
-                .allowCredentials(true);
+    public void addResourceHandlers(ResourceHandlerRegistry registry) {
+        String location = Path.of(props.uploadDir()).toAbsolutePath().toUri().toString();
+        registry.addResourceHandler("/uploads/**").addResourceLocations(location);
     }
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addViewController("/").setViewName("forward:/index.html");
-        registry.addViewController("/{spring:\\w+}").setViewName("forward:/index.html");
-        registry.addViewController("/**/{spring:\\w+}").setViewName("forward:/index.html");
+        registry.addViewController("/admin").setViewName("forward:/admin.html");
+        registry.addViewController("/impressum").setViewName("forward:/impressum.html");
+        registry.addViewController("/datenschutz").setViewName("forward:/datenschutz.html");
     }
 }

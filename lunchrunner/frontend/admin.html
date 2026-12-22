@@ -1,94 +1,131 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lunchrunner Admin</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <header>
-      <h1>Product management</h1>
-      <p class="subtitle">Maintain menu items and options in real time.</p>
-    </header>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lunchrunner · Admin</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e5484d'/><text x='50' y='68' font-size='56' text-anchor='middle'>🔐</text></svg>">
+  <link rel="stylesheet" href="/styles.css?v=20261222">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-dot">🥡</span> Lunchrunner <span class="muted small" style="font-weight:600">· Admin</span></a>
+      <nav class="nav hidden" id="adminNav">
+        <a href="#products" data-tab="products">Produkte</a>
+        <a href="#settings" data-tab="settings">Einstellungen</a>
+        <a href="#feedback" data-tab="feedback">Rückmeldungen</a>
+        <a href="#orders" data-tab="orders">Heute</a>
+        <button class="btn small" id="logoutBtn" type="button">Abmelden</button>
+      </nav>
+    </div>
+  </header>
 
-    <main>
-      <section class="form-section" id="authenticationSection">
-        <h2>Administrator login</h2>
-        <p id="authenticationFeedback" class="info-text">Loading authentication...</p>
-        <div id="signedOutActions" class="auth-panel">
-          <div id="clerkSignIn" class="clerk-container"></div>
+  <main class="container">
+    <section id="loginView" class="panel" style="max-width:520px;margin:40px auto;display:grid;gap:14px">
+      <h1 style="font-size:1.5rem">Admin-Anmeldung</h1>
+      <p class="muted">Anmeldung über Keycloak (Realm <b>lunchrunner</b>). Nur Benutzer mit der Rolle <b>lunchrunner-admin</b> haben Zugriff.</p>
+      <button class="btn primary" id="loginBtn" type="button">Mit Keycloak anmelden</button>
+      <p class="muted small" id="loginMsg"></p>
+    </section>
+
+    <div id="appView" class="hidden stack">
+      <section id="tab-products" class="stack">
+        <div class="section-head">
+          <div><h1>Produkte</h1><p class="muted small">Sortiment, Bilder, Einheiten, Preise und Optionen. Gelöscht wird per Deaktivieren, alte Bestellungen bleiben erhalten.</p></div>
+          <button class="btn primary" id="newProductBtn" type="button">+ Neues Produkt</button>
         </div>
-        <div id="signedInActions" class="auth-panel" hidden>
-          <p>
-            Signed in as <span id="adminUserName"></span>
-          </p>
-          <div id="clerkUserButton" class="clerk-container"></div>
+        <div class="panel" style="padding:0;overflow:auto">
+          <table class="summary" style="margin:0">
+            <thead><tr><th style="width:72px">Bild</th><th>Name</th><th>Einheit</th><th class="num">Preis</th><th>Sortierung</th><th>Status</th><th></th></tr></thead>
+            <tbody id="productRows"><tr><td colspan="7" class="muted">Lade …</td></tr></tbody>
+          </table>
         </div>
       </section>
 
-      <section class="list-section">
-        <div class="title-with-actions">
-          <h2>Products</h2>
-          <button id="newProductButton" class="secondary" disabled>New product</button>
-        </div>
-        <div id="productsList" class="products-list"></div>
-      </section>
-
-      <section class="form-section" id="productEditorSection" hidden>
-        <h2 id="productEditorTitle">Edit product</h2>
-        <form id="productForm">
-          <input type="hidden" id="productId" />
-          <div class="form-group">
-            <label for="productName">Product name</label>
-            <input type="text" id="productName" required />
+      <section id="tab-settings" class="hidden">
+        <div class="section-head"><div><h1>Einstellungen</h1><p class="muted small">Liefertage, Annahmeschluss, Texte und Kontakt. Änderungen wirken sofort.</p></div></div>
+        <form id="settingsForm" class="panel stack" style="gap:16px">
+          <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px">
+            <legend style="font-weight:700;margin-bottom:6px">Liefertage</legend>
+            <div id="dayBoxes" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          </fieldset>
+          <div class="info-grid">
+            <label class="field">Annahmeschluss <small>Uhrzeit, z. B. 11:30</small>
+              <input type="time" name="order_cutoff" required>
+            </label>
+            <label class="field">Bestellmodus <small>auto = nach Plan, open/closed = manuell</small>
+              <select name="order_mode">
+                <option value="auto">Automatisch nach Plan</option>
+                <option value="open">Immer offen</option>
+                <option value="closed">Geschlossen</option>
+              </select>
+            </label>
           </div>
-          <div class="form-group">
-            <label for="productDescription">Description</label>
-            <textarea id="productDescription" rows="3"></textarea>
+          <label class="field">Einleitungstext <input type="text" name="intro_text"></label>
+          <label class="field">Bezahlung / Hinweise <textarea name="payment_text"></textarea></label>
+          <label class="field">Hinweis zu Preisabweichungen <textarea name="price_note"></textarea></label>
+          <div class="info-grid">
+            <label class="field">REWE-Bezeichnung <input type="text" name="rewe_name"></label>
+            <label class="field">REWE-Adresse <input type="text" name="rewe_address"></label>
+            <label class="field">Kontakt-Name <input type="text" name="contact_name"></label>
+            <label class="field">Kontakt-E-Mail <input type="email" name="contact_email"></label>
           </div>
-          <div class="form-group">
-            <label for="productPrice">Base price (gross)</label>
-            <input type="number" step="0.01" min="0" id="productPrice" required />
-          </div>
-          <div class="form-group">
-            <label for="productCategory">Category</label>
-            <input type="text" id="productCategory" />
-          </div>
-          <div class="form-group">
-            <label for="productActive">Active</label>
-            <select id="productActive">
-              <option value="true">Yes</option>
-              <option value="false">No</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label for="optionsDefinition">Options definition (JSON)</label>
-            <textarea id="optionsDefinition" rows="10" required></textarea>
-            <small>
-              See README for the structure. Please provide valid JSON.
-            </small>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="primary">Save</button>
-            <button type="button" id="cancelButton" class="secondary">Cancel</button>
-          </div>
+          <div><button class="btn primary" type="submit">Einstellungen speichern</button></div>
         </form>
       </section>
-    </main>
 
-    <footer>
-      <p>
-        Back to the <a href="index.html">order board</a>
-      </p>
-    </footer>
+      <section id="tab-feedback" class="hidden stack">
+        <div class="section-head"><div><h1>Rückmeldungen</h1><p class="muted small">Fehlende Produkte und Preisabweichungen.</p></div></div>
+        <div id="feedbackList" class="list"></div>
+      </section>
 
-    <script
-      src="https://cdn.socket.io/4.7.5/socket.io.min.js"
-      integrity="sha384-9vlh++/YCA7k+yvHhJPwPM8XcgTcF8KrlR2vgMOgc8ZJ28cN06ytgZPlmJxWOhqS"
-      crossorigin="anonymous"
-    ></script>
-    <script type="module" src="util.js"></script>
-    <script type="module" src="admin.js"></script>
-  </body>
+      <section id="tab-orders" class="hidden stack">
+        <div class="section-head"><div><h1>Bestellungen heute</h1><p class="muted small" id="ordersMeta">…</p></div></div>
+        <div id="ordersList" class="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="productDialog">
+    <form class="dlg" id="productForm" style="max-height:90vh;overflow:auto">
+      <h2 id="productTitle">Produkt</h2>
+      <input type="hidden" name="id">
+      <label class="field">Name <input type="text" name="name" required maxlength="120"></label>
+      <label class="field">Beschreibung <textarea name="description" maxlength="500"></textarea></label>
+      <div class="info-grid">
+        <label class="field">Einheit <input type="text" name="unit" required maxlength="30" placeholder="Stück, 500 g, 1 l"></label>
+        <label class="field">Preis brutto (€) <input type="text" name="price" required inputmode="decimal" placeholder="6,50"></label>
+        <label class="field">Kategorie <input type="text" name="category" maxlength="60" placeholder="Döner, Salat, Getränke"></label>
+        <label class="field">Sortierung <input type="number" name="sortOrder" value="0"></label>
+      </div>
+      <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="active" checked style="width:auto"> Im Sortiment anzeigen</label>
+
+      <div class="stack" style="gap:10px">
+        <div class="section-head" style="margin:0"><h3>Optionen</h3><button class="btn small" type="button" id="addGroupBtn">+ Optionsgruppe</button></div>
+        <p class="muted small">Eine Zeile pro Auswahl: <code>Bezeichnung;Aufpreis</code> (z. B. <code>Knoblauch;0,50</code>). Ohne Aufpreis einfach <code>Ketchup</code> schreiben.</p>
+        <div id="groups" class="stack" style="gap:10px"></div>
+      </div>
+
+      <div class="stack" style="gap:8px">
+        <h3>Bild</h3>
+        <div id="imagePreview" class="muted small">Noch kein Bild.</div>
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+        <button class="btn small" type="button" id="uploadBtn">Bild hochladen</button>
+        <p class="muted small">JPG, PNG oder WebP, maximal 2 MB. Neue Produkte erst speichern, dann Bild hochladen.</p>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:8px;position:sticky;bottom:0;background:var(--surface);padding-top:8px">
+        <button class="btn" type="button" id="cancelBtn">Abbrechen</button>
+        <button class="btn primary" type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-wrap"></div>
+
+  <script src="/util.js?v=20261222"></script>
+  <script src="/admin.js?v=20261222"></script>
+</body>
 </html>
