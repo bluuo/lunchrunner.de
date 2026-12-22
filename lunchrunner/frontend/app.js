@@ -636,8 +636,11 @@
     luckySpinning = false;
     luckyPicked = null;
     document.getElementById("luckyBox").classList.remove("opening");
+    renderLuckyPick();
+    document.getElementById("luckyPick").classList.remove("hidden");
     const stage = document.getElementById("luckyBoxStage");
-    stage.classList.remove("leaving", "hidden");
+    stage.classList.remove("leaving");
+    stage.classList.add("hidden");
     const win = document.getElementById("luckyWindow");
     win.classList.add("hidden");
     win.classList.remove("fade-in");
@@ -668,8 +671,33 @@
     }, 950);
   }
 
+  let luckyCategory = null; // null = Überraschungskiste (alle)
   function luckyPool() {
-    return state.products.filter((p) => !(p.options?.groups || []).some((g) => g.required));
+    return state.products.filter((p) => !(p.options?.groups || []).some((g) => g.required)
+      && (luckyCategory === null || p.category === luckyCategory));
+  }
+
+  // Auswahl: eine Kiste pro Kategorie plus Überraschungskiste
+  function boxTheme(name) {
+    const palette = ["#e8323b","#22c55e","#3b82f6","#a855f7","#f59e0b","#ec4899","#14b8a6","#f97316","#6366f1","#84cc16"];
+    let h = 0; for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+    return palette[h % palette.length];
+  }
+  function renderLuckyPick() {
+    const cats = [...new Set(state.products.filter((p) => p.category).map((p) => p.category))];
+    const items = [["Überraschung", null, "🎁"], ...cats.map((c) => [c, c, "📦"])];
+    document.getElementById("luckyPick").innerHTML = items.map(([label, val]) =>
+      `<button type="button" class="lk-pick-btn" data-cat="${esc(val ?? "")}" style="--bc:${val ? boxTheme(val) : "#ffd166"}"><span class="lk-pick-ico">${val ? "📦" : "🎁"}</span><b>${esc(label)}</b></button>`
+    ).join("");
+  }
+  function chooseLuckyBox(val) {
+    luckyCategory = val;
+    const color = val ? boxTheme(val) : "#e8323b";
+    document.documentElement.style.setProperty("--box", color);
+    document.getElementById("luckyBoxHint").textContent = val ? `Kiste „${val}“ anklicken zum Öffnen` : "Überraschungskiste anklicken zum Öffnen";
+    document.getElementById("luckyPick").classList.add("hidden");
+    document.getElementById("luckyBoxStage").classList.remove("hidden");
+    document.getElementById("luckyBox").style.setProperty("--box", color);
   }
 
   function tileHtml(p) {
@@ -767,6 +795,12 @@
     };
     paintMute();
     document.getElementById("luckyBtn").addEventListener("click", showLuckyBox);
+    document.getElementById("luckyPick").addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-cat]");
+      if (!b) return;
+      chooseLuckyBox(b.dataset.cat || null);
+    });
+    document.getElementById("luckyBack").addEventListener("click", () => showLuckyBox());
     document.getElementById("luckyBox").addEventListener("click", openLuckyBox);
     document.getElementById("luckyAgain").addEventListener("click", showLuckyBox);
     document.getElementById("luckyAdd").addEventListener("click", luckyAdd);

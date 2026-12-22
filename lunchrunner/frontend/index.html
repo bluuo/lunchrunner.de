@@ -7,7 +7,7 @@
   <meta name="description" content="Mittagessen bequem bestellen. Bestellung, Einkaufsliste und Preise an einem Ort.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e5484d'/><text x='50' y='68' font-size='56' text-anchor='middle'>🥡</text></svg>">
   <script>try{var t=localStorage.getItem("lr_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
-  <link rel="stylesheet" href="/styles.css?v=20261224a">
+  <link rel="stylesheet" href="/styles.css?v=20261224b">
 </head>
 <body>
   <header class="topbar">
@@ -149,7 +149,8 @@
         <button type="button" class="btn ghost small" id="luckyMute" aria-label="Ton aus">🔊</button>
       </div>
       <p class="muted small">Eine Kiste, ein Produkt. Ohne Pflichtauswahl, du legst es direkt in den Warenkorb.</p>
-      <div class="lk-stage" id="luckyBoxStage">
+      <div class="lk-pick" id="luckyPick" aria-label="Kiste wählen"></div>
+      <div class="lk-stage hidden" id="luckyBoxStage">
         <button type="button" class="lk-box" id="luckyBox" aria-label="Kiste öffnen">
           <svg viewBox="0 0 200 200" aria-hidden="true">
             <defs><radialGradient id="lkGlow"><stop offset="0" stop-color="#ffd166" stop-opacity="1"/><stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient></defs>
@@ -165,7 +166,8 @@
             </g>
           </svg>
         </button>
-        <p class="lk-hint">Kiste anklicken zum Öffnen</p>
+        <p class="lk-hint" id="luckyBoxHint">Kiste anklicken zum Öffnen</p>
+        <button type="button" class="btn ghost small" id="luckyBack">← andere Kiste</button>
       </div>
       <div class="lk-window hidden" id="luckyWindow"><div class="lk-marker"></div><div class="lk-strip" id="luckyStrip"></div></div>
       <div id="luckyResult"></div>
@@ -208,7 +210,7 @@
     <span><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></span>
   </footer>
 
-  <script src="/util.js?v=20261224a"></script>
-  <script src="/app.js?v=20261224a"></script>
+  <script src="/util.js?v=20261224b"></script>
+  <script src="/app.js?v=20261224b"></script>
 </body>
 </html>
