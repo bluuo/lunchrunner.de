@@ -111,6 +111,7 @@
   const FAV_KEY = "lr_favs";
   let popular = [];
   let query = "";
+  let category = "Alle";
 
   function favs() {
     try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch { return []; }
@@ -133,18 +134,19 @@
       return;
     }
     const q = query.trim().toLowerCase();
-    const matches = (p) => !q || [p.name, p.category, p.unit, p.description]
-      .some((x) => String(x || "").toLowerCase().includes(q));
+    const matches = (p) => (category === "Alle" || p.category === category) && (!q || [p.name, p.category, p.unit, p.description]
+      .some((x) => String(x || "").toLowerCase().includes(q)));
     const filtered = state.products.filter(matches);
+    renderChips();
     const favItems = state.products.filter((p) => isFav(p.id));
     const popItems = popular.map((r) => byId(r.productId)).filter(Boolean).slice(0, 8);
     const shelf = (title, hint, items) => items.length
       ? `<section class="shelf"><div class="shelf-head"><h3>${title}</h3><span class="muted small">${hint}</span></div><div class="products">${items.map((p) => productCard(p)).join("")}</div></section>`
       : "";
-    const top = q ? "" :
+    const top = q || category !== "Alle" ? "" :
       shelf("♥ Meine Favoriten", "nur auf diesem Gerät", favItems) +
       shelf("Meist bestellt", "letzte 30 Tage", popItems);
-    const title = q ? `Treffer für „${esc(query.trim())}“` : "Alle Produkte";
+    const title = q ? `Treffer für „${esc(query.trim())}“` : (category === "Alle" ? "Alle Produkte" : esc(category));
     const grid = filtered.length
       ? filtered.map((p) => productCard(p)).join("")
       : '<div class="panel empty" style="grid-column:1/-1">Nichts gefunden. Fehlt ein Produkt? Unten kannst du einen Wunsch melden.</div>';
@@ -154,6 +156,27 @@
         <div class="products">${grid}</div>
       </section>`;
     bindCards(wrap);
+  }
+
+  // Kategorie-Chips mit Anzahl; Reihenfolge wie im Sortiment
+  function renderChips() {
+    const box = document.getElementById("catChips");
+    if (!box) return;
+    const counts = new Map();
+    state.products.forEach((p) => { if (p.category) counts.set(p.category, (counts.get(p.category) || 0) + 1); });
+    const chips = [["Alle", state.products.length], ...[...counts.entries()]];
+    box.innerHTML = chips.map(([name, n]) =>
+      `<button type="button" class="chip${name === category ? " on" : ""}" data-cat="${esc(name)}" aria-pressed="${name === category}">${esc(name)}<small>${n}</small></button>`
+    ).join("");
+  }
+
+  function bindChips() {
+    document.getElementById("catChips").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-cat]");
+      if (!btn) return;
+      category = btn.dataset.cat;
+      renderProducts();
+    });
   }
 
   function bindCards(root) {
@@ -482,6 +505,7 @@
   }
 
   function bind() {
+    bindChips();
     initCarousel();
     bindLucky();
     document.getElementById("submitBtn").addEventListener("click", submit);
