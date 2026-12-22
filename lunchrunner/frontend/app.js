@@ -202,7 +202,7 @@
               </div>
               <span class="line-price">${money.format(p.price)}</span>
             </div>
-            <button type="button" class="btn primary add-btn">In den Warenkorb</button>
+            <button type="button" class="btn primary add-btn">+ Hinzufügen</button>
           </div>
         </div>
       </article>`;
