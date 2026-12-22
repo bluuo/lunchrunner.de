@@ -1,57 +1,154 @@
-<!DOCTYPE html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lunchrunner Order Board</title>
-    <link rel="stylesheet" href="styles.css" />
-  </head>
-  <body>
-    <header>
-      <h1>Lunchrunner Order Board</h1>
-      <p class="subtitle">Place and track shared lunch orders in real time.</p>
-    </header>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lunchrunner – Mittagessen bestellen</title>
+  <meta name="description" content="Mittagessen über den REWE Lieferservice bestellen. Bestellung, Einkaufsliste und Preise an einem Ort.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e5484d'/><text x='50' y='68' font-size='56' text-anchor='middle'>🥡</text></svg>">
+  <link rel="stylesheet" href="/styles.css?v=20261222">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="/"><span class="brand-dot">🥡</span> Lunchrunner</a>
+      <nav class="nav">
+        <a href="#bestellen">Bestellen</a>
+        <a href="#heute">Heute</a>
+        <a href="#einkauf">Einkauf</a>
+        <a href="#hinweise">Hinweise</a>
+        <a href="/admin" class="no-print">Admin</a>
+      </nav>
+    </div>
+  </header>
 
-    <main>
-      <section class="form-section">
-        <h2>Add a new item</h2>
-        <form id="orderForm">
-          <div class="form-group">
-            <label for="customerName">Your name</label>
-            <input type="text" id="customerName" name="customerName" required />
-          </div>
-          <div class="form-group">
-            <label for="productSelect">Product</label>
-            <select id="productSelect" name="productSelect" required></select>
-          </div>
-          <div class="form-group">
-            <label for="productQuantity">Quantity</label>
-            <input type="number" id="productQuantity" name="productQuantity" min="1" value="1" required />
-          </div>
-          <div id="optionsContainer" class="options-container"></div>
-          <button type="submit" class="primary">Save item</button>
-        </form>
+  <main class="container">
+    <div class="stack">
+      <section class="hero" id="start">
+        <div class="eyebrow">REWE Lieferservice</div>
+        <div class="row" style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+          <h1 id="heroTitle">Mittagessen bestellen</h1>
+          <span id="windowPill" class="pill closed">Lade …</span>
+        </div>
+        <p id="introText">…</p>
+        <div class="steps">
+          <div class="step"><b>1</b><span>Name bestätigen. Beim nächsten Besuch erkennen wir dich wieder.</span></div>
+          <div class="step"><b>2</b><span>Produkte mit Optionen und Menge in den Warenkorb legen. Der Preis ist sofort sichtbar.</span></div>
+          <div class="step"><b>3</b><span>Bestellung absenden. Du kannst sie bis Annahmeschluss ändern oder löschen.</span></div>
+        </div>
       </section>
 
-      <section class="list-section">
-        <h2>Current orders</h2>
-        <div id="ordersList" class="orders-list"></div>
+      <div class="grid-main" id="bestellen">
+        <section>
+          <div class="section-head">
+            <div>
+              <h2>Sortiment</h2>
+              <p class="muted small">Manuell nach dem REWE-Sortiment gepflegt. Preise gelten zum Bestellzeitpunkt.</p>
+            </div>
+            <button class="btn small" id="changeNameBtn" type="button">Name ändern</button>
+          </div>
+          <div id="products" class="products"><div class="panel empty">Sortiment wird geladen …</div></div>
+        </section>
+
+        <aside class="panel cart" id="cart">
+          <div class="section-head" style="margin-bottom:6px">
+            <h2 id="cartTitle">Dein Warenkorb</h2>
+            <span class="badge hidden" id="mineBadge">Bestellt</span>
+          </div>
+          <p class="muted small" id="cartUser">Name wird geladen …</p>
+          <div id="cartLines" class="cart-lines"><p class="empty">Noch nichts ausgewählt.</p></div>
+          <div class="cart-total"><span>Gesamt</span><strong id="cartTotal">0,00 €</strong></div>
+          <p class="note hidden" id="cartNote" style="margin-top:12px"></p>
+          <div class="cart-actions">
+            <button class="btn primary block" id="submitBtn" type="button">Bestellung absenden</button>
+            <button class="btn block hidden" id="deleteBtn" type="button">Meine Bestellung löschen</button>
+            <button class="btn block hidden" id="clearBtn" type="button">Warenkorb leeren</button>
+          </div>
+        </aside>
+      </div>
+
+      <section class="panel" id="heute">
+        <div class="section-head">
+          <div><h2>Heute bestellt</h2><p class="muted small" id="ordersSummary">…</p></div>
+        </div>
+        <div id="orders" class="list"></div>
       </section>
-    </main>
 
-    <footer>
-      <p>
-        Lunchrunner &bull; Real-time overview for shared orders. Admin? →
-        <a href="admin.html">Go to admin tools</a>
-      </p>
-    </footer>
+      <section class="panel" id="einkauf">
+        <div class="section-head">
+          <div>
+            <h2>Einkaufsliste für REWE</h2>
+            <p class="muted small">Alle heutigen Bestellungen zusammengefasst.</p>
+          </div>
+          <div class="no-print" style="display:flex;gap:8px">
+            <button class="btn small" id="copyBtn" type="button">Als Text kopieren</button>
+            <button class="btn small" id="printBtn" type="button">Drucken</button>
+          </div>
+        </div>
+        <div id="summary"></div>
+      </section>
 
-    <script
-      src="https://cdn.socket.io/4.7.5/socket.io.min.js"
-      integrity="sha384-9vlh++/YCA7k+yvHhJPwPM8XcgTcF8KrlR2vgMOgc8ZJ28cN06ytgZPlmJxWOhqS"
-      crossorigin="anonymous"
-    ></script>
-    <script type="module" src="util.js"></script>
-    <script type="module" src="app.js"></script>
-  </body>
+      <div class="info-grid" id="hinweise">
+        <section class="panel">
+          <h3>Hinweise &amp; Bezahlung</h3>
+          <p id="paymentText" class="small" style="margin-top:8px">…</p>
+          <p class="muted small" id="priceNote" style="margin-top:10px">…</p>
+        </section>
+        <section class="panel">
+          <h3>Lieferung &amp; Standort</h3>
+          <p class="small" style="margin-top:8px"><b id="reweName">REWE</b><br><span id="reweAddress" class="muted">…</span></p>
+          <p class="muted small" style="margin-top:10px">Bestellzeiten und Liefertage stehen oben im Status.</p>
+        </section>
+      </div>
+
+      <div class="info-grid">
+        <section class="panel">
+          <h3>Produkt fehlt?</h3>
+          <p class="muted small" style="margin:6px 0 12px">Schreib uns, welches Produkt aus dem REWE-Sortiment fehlt. Wir nehmen es beim nächsten Mal auf.</p>
+          <form id="requestForm" class="stack" style="gap:10px">
+            <textarea name="message" required minlength="5" maxlength="2000" placeholder="z. B. Rewe Bio Haferdrink 1 l, EAN …"></textarea>
+            <button class="btn" type="submit">Wunsch senden</button>
+          </form>
+        </section>
+        <section class="panel">
+          <h3>Preisabweichung melden</h3>
+          <p class="muted small" style="margin:6px 0 12px">Hast du auf dem E-Bon einen anderen Preis gesehen? Beschreibe Produkt, Datum und Betrag.</p>
+          <form id="deviationForm" class="stack" style="gap:10px">
+            <textarea name="message" required minlength="5" maxlength="2000" placeholder="z. B. Döner 6,90 € statt 6,50 € am 22.12."></textarea>
+            <button class="btn" type="submit">Abweichung melden</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="nameDialog">
+    <form method="dialog" class="dlg" id="nameForm">
+      <h2 id="nameTitle">Wie heißt du?</h2>
+      <p class="muted small" id="nameHint">Damit wir deine Bestellung zuordnen können.</p>
+      <div id="suggestBox" class="hidden" style="display:grid;gap:10px">
+        <p id="suggestText"></p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn primary" type="button" id="suggestYes">Ja, das bin ich</button>
+          <button class="btn" type="button" id="suggestNo">Nein, anderer Name</button>
+        </div>
+      </div>
+      <label class="field" id="nameField">Name
+        <input type="text" id="nameInput" maxlength="40" minlength="2" required autocomplete="given-name" placeholder="Vorname oder Kürzel">
+      </label>
+      <div style="display:flex;justify-content:flex-end;gap:8px">
+        <button class="btn" type="button" id="nameCancel">Abbrechen</button>
+        <button class="btn primary" type="submit" id="nameSave">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <footer class="site">
+    <span>© Lunchrunner · Unabhängiges Bestellformular, keine Verbindung zur REWE Group.</span>
+    <span><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></span>
+  </footer>
+
+  <script src="/util.js?v=20261222"></script>
+  <script src="/app.js?v=20261222"></script>
+</body>
 </html>

@@ -1,0 +1,66 @@
+name: CI und Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lunchrunner/**"
+      - ".github/workflows/**"
+  pull_request:
+    paths:
+      - "lunchrunner/**"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-lunchrunner
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: Backend-Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: lunchrunner
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+          cache-dependency-path: lunchrunner/backend/pom.xml
+
+      - name: Tests
+        run: mvn -f backend/pom.xml -B test
+
+  deploy:
+    name: Portainer-Stack neu bauen
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Webhook an Portainer senden
+        env:
+          WEBHOOK: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "Secret PORTAINER_WEBHOOK_URL fehlt"; exit 1
+          fi
+          curl -fsS -X POST "$WEBHOOK" -o /dev/null -w "Portainer HTTP %{http_code}\n"
+
+      - name: Health-Check abwarten
+        run: |
+          sleep 60
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://lunchrunner.de/api/health || true)
+            if [ "$code" = "200" ]; then
+              echo "Live: https://lunchrunner.de/api/health = 200"
+              exit 0
+            fi
+            echo "Versuch $i: HTTP $code, warte 10 s"
+            sleep 10
+          done
+          echo "Health-Check fehlgeschlagen"
+          exit 1

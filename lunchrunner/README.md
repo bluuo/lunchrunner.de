@@ -1,181 +1,62 @@
 # Lunchrunner
 
-Lunchrunner is a self-hosted lunch ordering board with real-time updates. The project pairs a static frontend (HTML/CSS/JS) with a Java Spring Boot backend that exposes a REST API, verifies Clerk-based admin access, and broadcasts Socket.IO events. It is designed for VPS deployments managed by Plesk and Portainer.
+Mittagessen-Bestellung für den REWE Lieferservice. Bestellen, Preise rechnen, Einkaufsliste für den Lunchrunner, Produktpflege im Admin-Bereich.
 
-## Architecture overview
+- **Bestellseite** (`/`): Name wird über Gerät und Netzwerk erkannt, sonst einmal abgefragt. Sortiment mit Bildern, Einheiten, Optionen und Live-Preis. Bestellung ändern oder löschen bis Annahmeschluss.
+- **Einkaufsliste**: alle Bestellungen eines Tages zusammengefasst, druckbar und als Text kopierbar.
+- **Admin** (`/admin`): Anmeldung über Keycloak (Realm `lunchrunner`, Rolle `lunchrunner-admin`). Produkte, Einstellungen, Rückmeldungen.
+- **Rückmeldungen**: Produktwünsche und Preisabweichungen.
 
-- **Frontend** (`frontend/`): Static pages (`index.html`, `admin.html`) rendered by vanilla JavaScript. The frontend persists a device UUID in `localStorage` to enforce ownership of orders.
-- **Backend** (`backend/`): Spring Boot 3 application with REST controllers, Flyway migrations, JPA repositories, and a Socket.IO gateway (`netty-socketio`).
-- **Realtime**: Namespace `/realtime` emits `productsUpdated` and `ordersUpdated` events whenever catalog or order data changes.
-- **Database**: PostgreSQL 16 with a Flyway migration (`V202501010000__init_schema.sql`) and automatic seed data for three sample products.
-- **Security**: Strict CORS, Clerk-admin verification, and device ownership enforcement on order mutations.
-- **CI/CD**: Plesk post-deploy script plus an optional GitHub Actions workflow.
+Konzept: `docs/KONZEPT.md`.
 
-## Project structure
+## Aufbau
 
 ```
 lunchrunner/
-├─ backend/
-│  ├─ pom.xml, Dockerfile, .env.example
-│  └─ src/main/java/de/lunchrunner/backend/...
-├─ frontend/
-│  ├─ index.html, admin.html, app.js, admin.js, util.js, styles.css
-├─ docker-compose.yml
-├─ plesk-post-deploy.sh
-├─ infra/nginx-example.conf
-├─ .github/workflows/deploy.yml
-└─ README.md
+├─ backend/           Spring Boot 3 (Java 21), Flyway, PostgreSQL, Keycloak-JWT
+│  ├─ Dockerfile
+│  └─ src/            Code und Tests
+├─ frontend/          statisches HTML/CSS/JS (wird ins Jar eingepackt)
+├─ docker-compose.yml Portainer-Stack: db + app
+└─ .env.example       benötigte Stack-Variablen
 ```
 
-## Local quick start
+## Lokal testen
 
 ```bash
-# Clone the repository and switch into the project
-git clone <repo-url>
-cd lunchrunner
-
-# Start PostgreSQL (Docker Desktop / Podman Desktop or a local instance)
-docker compose up -d db
-
-# Build and run the backend (listens on http://localhost:3000)
-mvn -f backend/pom.xml -DskipTests package
-java -jar backend/target/backend-1.0.0.jar
+mvn -f backend/pom.xml test      # Unit-Tests: Preise, Bestellfenster, Einkaufsliste, Namen, Bilder
 ```
 
-The Spring Boot backend serves the static frontend from the classpath (`/index.html`, `/admin.html`). Socket.IO connects automatically using the realtime configuration endpoint.
+## Deployment
 
-To develop iteratively, you can run `mvn -f backend/pom.xml spring-boot:run` and edit the frontend files in `frontend/`.
+1. Push auf `main` startet die GitHub-Action: Tests, dann Webhook an Portainer, dann Health-Check auf `https://lunchrunner.de/api/health`. Die Datei liegt unter `ci/github-actions-deploy.yml` und muss nach `.github/workflows/deploy.yml` verschoben werden (siehe unten).
+2. Portainer baut das Image aus dem Git-Repo neu und startet den Stack. Flyway migriert die Datenbank beim Start.
 
-## Docker Compose / Portainer
+### Einmalig: GitHub-Action aktivieren
 
-`docker-compose.yml` builds the backend image and runs PostgreSQL. The backend exposes ports `3000` (HTTP API + static assets) and `3300` (Socket.IO server). Adjust the environment variables to reflect your domain and Clerk project.
+Der Token der Automatisierung darf keine Workflow-Dateien schreiben (fehlender Scope `workflow`). Deshalb:
 
-```bash
-docker compose up --build
-```
+1. Datei `ci/github-actions-deploy.yml` nach `.github/workflows/deploy.yml` im Repo-Root verschieben (GitHub-Weboberfläche: Add file → Create new file).
+2. Secret `PORTAINER_WEBHOOK_URL` anlegen.
 
-Services:
+### Einmalig in Portainer
 
-- `db`: PostgreSQL 16 with a persistent `db_data` volume.
-- `app`: Spring Boot backend built from `backend/Dockerfile`.
+1. **Stacks → Add stack → Repository**, Repository-URL `https://github.com/bluuo/lunchrunner.de`, Branch `main`, Compose-Pfad `lunchrunner/docker-compose.yml`.
+2. **Environment variables**: `LR_DB_PASSWORD` und `LR_IP_SALT` setzen (Werte aus `.env.example` als Vorlage, nicht ins Repo).
+3. **Automatic updates → Webhook** aktivieren. Die URL unter `PORTAINER_WEBHOOK_URL` als Secret in GitHub hinterlegen (Repo → Settings → Secrets → Actions).
 
-When running behind Portainer, publish ports `3000` and `3300`, or proxy `/socket.io` traffic to the Socket.IO port.
+### Reverse-Proxy (Plesk)
 
-## Environment variables
+`lunchrunner.de` proxyt auf `127.0.0.1:3010` (Variable `LR_PORT`, Standard 3010, weil 3000 von Rallly belegt ist). Der Location-Block lautet `location ~ ^/ { proxy_pass http://127.0.0.1:3010; }`.
 
-The backend reads configuration via Spring Boot properties (see `backend/.env.example`). Key values:
+## Keycloak
 
-| Variable | Description |
-| --- | --- |
-| `PORT` | HTTP port (default `3000`). |
-| `SPRING_DATASOURCE_URL` | JDBC URL for PostgreSQL. |
-| `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | Database credentials. |
-| `LUNCHRUNNER_CORS_ORIGIN` | Allowed HTTPS origin (e.g., `https://lunchrunner.de`). |
-| `LUNCHRUNNER_CLERK_PUBLISHABLE_KEY` | Clerk publishable key. |
-| `LUNCHRUNNER_CLERK_SECRET_KEY` | Clerk secret key (used to verify admin metadata). |
-| `LUNCHRUNNER_CLERK_ISSUER_URL` | Clerk issuer URL (e.g., `https://<app>.clerk.accounts.dev`). |
-| `LUNCHRUNNER_CLERK_JWT_AUDIENCE` / `LUNCHRUNNER_CLERK_JWT_TEMPLATE` | Audience and template for Clerk session tokens. |
-| `LUNCHRUNNER_CLERK_ADMIN_ROLE` | Metadata flag checked for administrator privileges (default `admin`). |
-| `LUNCHRUNNER_CLERK_SIGN_IN_URL` / `LUNCHRUNNER_CLERK_SIGN_UP_URL` | Optional Clerk-hosted pages for redirects. |
-| `LUNCHRUNNER_SOCKET_IO_PORT` | Socket.IO server port (default `3300`). |
-| `LUNCHRUNNER_SOCKET_IO_ENABLED` | Toggle Socket.IO (set to `false` for tests). |
+Realm `lunchrunner` auf `auth.barborka.de`, Client `lunchrunner-admin` (öffentlich, PKCE S256, Redirect `https://lunchrunner.de/admin*`), Realm-Rolle `lunchrunner-admin`. Admin-Benutzer gehört der Rolle an. Das Backend prüft Signatur, Issuer und Rolle jedes Admin-Requests.
 
-## Plesk deployment ("Deploy using Git")
+## Datenschutz
 
-1. **Add the repository**: In Plesk under *Websites & Domains → Git*, link the repository (branch `main`).
-2. **Deployment mode**: Enable "Automatically deploy on push".
-3. **Configure the Java application**:
-   - Runtime: Java 21 (Temurin) with Maven available.
-   - Document root: the repo folder `lunchrunner`.
-   - Deployment script: see `plesk-post-deploy.sh` (invoked after pull).
-   - Environment variables: apply values from `backend/.env.example` via the Plesk UI.
-4. **Post-deploy hook** (`plesk-post-deploy.sh`):
-   - `mvn -f backend/pom.xml -B -DskipTests package`
-   - Restart the application server (systemd service, Plesk Java app, or PM2 if you wrap the jar).
-5. **Reverse proxy**: Use `infra/nginx-example.conf` (or Apache equivalent) to proxy HTTPS traffic to port `3000` and forward `/socket.io` to the Socket.IO port (`3300`).
-6. **Database**: Provision PostgreSQL via Plesk or an external instance. Supply credentials through environment variables.
+Die IP-Adresse wird nie gespeichert, nur gesalzen gehasht. Die Gerätekennung liegt im Browser. Details in `frontend/datenschutz.html`.
 
-### Post-deploy script expectations
+## Offene Platzhalter
 
-`plesk-post-deploy.sh` assumes Maven is available on the server. Adjust the script if you rely on a Maven wrapper or containerized build step.
-
-## GitHub Actions (optional)
-
-`.github/workflows/deploy.yml` provides an SSH-based deployment template. Update the host, SSH key, remote path, and restart commands to match your infrastructure.
-
-## Tests
-
-```bash
-mvn -f backend/pom.xml test
-```
-
-The suite covers:
-
-- Unit tests for `OptionsValidationService` and `PriceCalculationService`.
-- An end-to-end smoke test that starts the Spring Boot application with Testcontainers (PostgreSQL) and validates the public ordering flow.
-
-## Security & operations
-
-- **CORS**: Enforced via `LUNCHRUNNER_CORS_ORIGIN`.
-- **Clerk admin verification**: Admin endpoints require a valid Clerk session token. Metadata (`isAdmin`, `roles`, or `role`) must include the configured admin role. If not present in the token, the backend queries the Clerk API.
-- **Device ownership**: `x-device-id` header (UUID) is required for order mutations. The backend rejects changes for orders owned by a different device.
-- **Socket.IO**: Namespace `/realtime` broadcasts `productsUpdated` and `ordersUpdated`. Clients fetch `/api/auth/realtime-config` to determine the socket endpoint.
-
-## Database model
-
-### Table `products`
-
-| Column | Type | Description |
-| --- | --- | --- |
-| `id` | UUID (PK) | Product identifier |
-| `product_name` | TEXT | Name |
-| `product_description` | TEXT | Optional description |
-| `product_price_gross` | NUMERIC(10,2) | Gross price |
-| `currency_code` | VARCHAR(3) | Currency (default EUR) |
-| `product_category` | TEXT | Optional category |
-| `product_active` | BOOLEAN | Visibility flag |
-| `options_definition` | JSONB | Options definition |
-| `created_at` / `updated_at` | TIMESTAMPTZ | Timestamps |
-
-### Table `orders`
-
-| Column | Type | Description |
-| --- | --- | --- |
-| `id` | UUID (PK) | Order identifier |
-| `device_id` | UUID | Device binding |
-| `customer_name` | TEXT | Display name |
-| `items` | JSONB | Array of item snapshots with pricing |
-| `total_price_gross` | NUMERIC(10,2) | Total gross price |
-| `currency_code` | VARCHAR(3) | Currency |
-| `created_at` / `updated_at` | TIMESTAMPTZ | Timestamps |
-
-## Options definition schema
-
-```json
-{
-  "groups": [
-    {
-      "id": "sauce",
-      "label": "Sauce",
-      "type": "single",
-      "values": [
-        { "label": "Ketchup", "priceDelta": 0.00 },
-        { "label": "BBQ", "priceDelta": 0.20 }
-      ]
-    },
-    {
-      "id": "extras",
-      "label": "Extras",
-      "type": "multi",
-      "values": [
-        { "label": "Onions", "priceDelta": 0.10 },
-        { "label": "Cheese", "priceDelta": 0.40 }
-      ]
-    }
-  ]
-}
-```
-
-## License
-
-MIT
+`frontend/impressum.html` und `frontend/datenschutz.html` enthalten markierte Platzhalter (Straße, PLZ, Löschfrist).
