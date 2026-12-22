@@ -482,6 +482,8 @@
   }
 
   function bind() {
+    initCarousel();
+    bindLucky();
     document.getElementById("submitBtn").addEventListener("click", submit);
     document.getElementById("deleteBtn").addEventListener("click", removeOrder);
     document.getElementById("clearBtn").addEventListener("click", () => {
