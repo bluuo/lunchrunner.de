@@ -544,3 +544,25 @@ footer.site a:hover { color: var(--ink); }
 .chip small { opacity: .7; margin-left: 6px; font-weight: 550; font-variant-numeric: tabular-nums; }
 .chip.on { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
 .chip:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+
+
+/* ---------- Kategorien: umbrechen statt horizontal scrollen ---------- */
+.chips { flex-wrap: wrap; overflow: visible; }
+.chip { flex: 0 0 auto; }
+
+/* ---------- Lucky: Kisten-Auswahl ---------- */
+.lk-pick { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; padding: 6px 0 4px; }
+.lk-pick.hidden { display: none; }
+.lk-pick-btn {
+  all: unset; box-sizing: border-box; cursor: pointer; display: grid; justify-items: center; gap: 6px;
+  padding: 14px 10px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2);
+  border-bottom: 4px solid var(--bc); transition: transform .15s, box-shadow .15s;
+}
+.lk-pick-btn:hover, .lk-pick-btn:focus-visible { transform: translateY(-2px); box-shadow: 0 8px 20px -10px var(--bc); outline: none; }
+.lk-pick-ico { font-size: 1.8rem; line-height: 1; }
+.lk-pick-btn b { font-size: .86rem; text-align: center; color: var(--ink); }
+.lk-pick.hidden, #luckyBoxStage.hidden { display: none; }
+#luckyBack { margin-top: 2px; }
+.lk-box .lid, .lk-box svg rect[fill="#c81e26"] { fill: var(--box, #c81e26); }
+.lk-box svg rect[fill="#ff5a5f"] { fill: color-mix(in srgb, var(--box, #ff5a5f) 85%, #fff); }
+.lk-box svg rect[fill="#ffe08a"] { fill: color-mix(in srgb, var(--box, #ffe08a) 40%, #fff); }
