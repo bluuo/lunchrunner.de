@@ -325,7 +325,7 @@
         </label>`).join("");
       form.order_cutoff.value = s.order_cutoff || "11:30";
       form.order_mode.value = s.order_mode || "auto";
-      for (const key of ["intro_text", "payment_text", "price_note", "rewe_name", "rewe_address", "contact_name", "contact_email"]) {
+      for (const key of ["intro_text", "payment_text", "price_note", "shop_name", "shop_address", "contact_name", "contact_email"]) {
         form[key].value = s[key] || "";
       }
     } catch (err) {
@@ -346,7 +346,7 @@
       order_cutoff: form.order_cutoff.value,
       order_mode: form.order_mode.value,
     };
-    for (const key of ["intro_text", "payment_text", "price_note", "rewe_name", "rewe_address", "contact_name", "contact_email"]) {
+    for (const key of ["intro_text", "payment_text", "price_note", "shop_name", "shop_address", "contact_name", "contact_email"]) {
       body[key] = form[key].value;
     }
     try {

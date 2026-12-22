@@ -234,3 +234,19 @@ footer.site a { color: var(--muted); }
   body { background: #fff; color: #000; }
   .panel, .item { box-shadow: none; border-color: #ccc; }
 }
+
+/* Header-Grafik, Startbereich und Bezahl-QR */
+.brand-hero { display: grid; gap: 16px; }
+.header-img { width: 100%; height: auto; border-radius: var(--radius); box-shadow: var(--shadow); }
+.brand-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand-status h1 { font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+.brand-hero .steps { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+.brand-hero .step { background: var(--surface); color: var(--text); border: 1px solid var(--border); box-shadow: var(--shadow); }
+.brand-hero .step span { color: var(--text); }
+.brand-hero .step b { background: var(--accent); color: var(--accent-ink); }
+@media (max-width: 640px) { .brand-hero .steps { grid-template-columns: 1fr; } }
+.pay-qr { margin: 12px 0 0; display: grid; justify-items: start; gap: 6px; }
+.pay-qr img { width: 180px; height: auto; border-radius: 12px; background: #fff; }
+.gate { max-width: 460px; margin: 0 auto; padding: 24px 20px 60px; display: grid; gap: 18px; }
+.gate-form { display: grid; gap: 14px; }
+.gate-form h1 { font-size: 1.4rem; }

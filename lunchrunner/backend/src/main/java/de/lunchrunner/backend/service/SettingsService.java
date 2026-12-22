@@ -20,7 +20,7 @@ public class SettingsService {
 
     private static final Set<String> ALLOWED = Set.of(
             "order_days", "order_cutoff", "order_mode", "intro_text", "payment_text",
-            "price_note", "rewe_name", "rewe_address", "contact_name", "contact_email");
+            "price_note", "shop_name", "shop_address", "contact_name", "contact_email");
 
     private final SettingRepository settings;
     private final ZoneId zone;

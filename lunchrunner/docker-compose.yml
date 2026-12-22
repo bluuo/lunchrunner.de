@@ -31,6 +31,7 @@ services:
       SPRING_DATASOURCE_USERNAME: lunchrunner
       SPRING_DATASOURCE_PASSWORD: ${LR_DB_PASSWORD:?LR_DB_PASSWORD in Portainer setzen}
       LUNCHRUNNER_IP_SALT: ${LR_IP_SALT:?LR_IP_SALT in Portainer setzen}
+      LUNCHRUNNER_SITE_PASSWORD: ${LR_SITE_PASSWORD:-}
       LUNCHRUNNER_TIMEZONE: Europe/Berlin
       LUNCHRUNNER_UPLOAD_DIR: /data/uploads
       LUNCHRUNNER_KEYCLOAK_ISSUER: https://auth.barborka.de/realms/lunchrunner

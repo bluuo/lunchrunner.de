@@ -1,6 +1,6 @@
 # Lunchrunner v2 – Konzept
 
-Ziel: Kollegen/Haushalt bestellen mittags über lunchrunner.de; der Lunchrunner kauft alles bei REWE ein. Die Seite berechnet Preise, zeigt eine Einkaufsliste und pflegt die Produkte über einen geschützten Admin-Bereich.
+Ziel: Kollegen/Haushalt bestellen mittags über lunchrunner.de; der Lunchrunner kauft alles beim Lieferdienst ein. Die Seite berechnet Preise, zeigt eine Einkaufsliste und pflegt die Produkte über einen geschützten Admin-Bereich.
 
 ## 1. Funktionen
 
@@ -14,14 +14,14 @@ Ziel: Kollegen/Haushalt bestellen mittags über lunchrunner.de; der Lunchrunner 
 
 ### Einkaufsliste für den Lunchrunner (`/` Tab "Einkauf" oder `/einkauf`)
 - Aggregiert alle heutigen Bestellungen: Produkt × Menge, Optionen, Gesamtsumme.
-- Druck-/Kopieransicht für den Einkauf bei REWE.
+- Druck-/Kopieransicht für den Einkauf beim Lieferdienst.
 - Tagesfilter (heute, Datum wählbar) – Standard ist "heute".
 
 ### Admin (`/admin`)
 - Login über Keycloak (OIDC, Authorization Code + PKCE).
 - Produkte anlegen, bearbeiten, deaktivieren, löschen (löschen nur ohne Bezug zu Bestellungen; sonst deaktivieren).
 - Felder: Name, Beschreibung, Bild (Upload, max. 2 MB, JPG/PNG/WebP), Einheit, Preis brutto (EUR), Kategorie, Sortierung, aktiv, Optionen.
-- Hinweis: REWE hat keine öffentliche Bestell-API. Preise werden manuell gepflegt, es gibt keinen automatischen Preisabgleich.
+- Hinweis: der Lieferdienst hat keine öffentliche Bestell-API. Preise werden manuell gepflegt, es gibt keinen automatischen Preisabgleich.
 
 ## 2. Nutzer-Erkennung ohne Konto
 

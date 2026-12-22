@@ -43,6 +43,11 @@ public class SecurityConfig {
     }
 
     @Bean
+    SiteGateFilter siteGateFilter() {
+        return new SiteGateFilter(props.sitePassword());
+    }
+
+    @Bean
     JwtDecoder jwtDecoder() {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(props.keycloak().jwksUri()).build();
         OAuth2TokenValidator<Jwt> withIssuer = JwtValidators.createDefaultWithIssuer(props.keycloak().issuer());

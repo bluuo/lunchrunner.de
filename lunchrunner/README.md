@@ -1,6 +1,6 @@
 # Lunchrunner
 
-Mittagessen-Bestellung für den REWE Lieferservice. Bestellen, Preise rechnen, Einkaufsliste für den Lunchrunner, Produktpflege im Admin-Bereich.
+Mittagessen-Bestellung für den Lieferdienst. Bestellen, Preise rechnen, Einkaufsliste für den Lunchrunner, Produktpflege im Admin-Bereich.
 
 - **Bestellseite** (`/`): Name wird über Gerät und Netzwerk erkannt, sonst einmal abgefragt. Sortiment mit Bildern, Einheiten, Optionen und Live-Preis. Bestellung ändern oder löschen bis Annahmeschluss.
 - **Einkaufsliste**: alle Bestellungen eines Tages zusammengefasst, druckbar und als Text kopierbar.
