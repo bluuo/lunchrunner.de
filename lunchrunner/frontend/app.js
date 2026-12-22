@@ -564,7 +564,7 @@
   };
   let luckyAudio = null;
   let luckyMuted = localStorage.getItem("lr_mute") === "1";
-  let luckyRaf = 0, luckyPicked = null, luckySpinning = false, luckyLastIdx = -1;
+  let luckyRaf = 0, luckyGuard = 0, luckyPicked = null, luckySpinning = false, luckyLastIdx = -1;
 
   function sound(kind) {
     if (luckyMuted) return;
@@ -634,19 +634,28 @@
     const t0 = performance.now();
     luckySpinning = true;
     luckyLastIdx = -1;
+    let done = false;
+    const complete = () => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(luckyRaf);
+      clearTimeout(luckyGuard);
+      strip.style.transform = `translateX(${target}px)`;
+      luckySpinning = false;
+      finishSpin();
+    };
     const step = (now) => {
+      if (done) return;
       const t = Math.min(1, (now - t0) / SPIN_MS);
       const pos = target * (1 - Math.pow(1 - t, 4));
       strip.style.transform = `translateX(${pos}px)`;
       const idx = Math.floor((half - pos) / pitch);
       if (idx !== luckyLastIdx) { luckyLastIdx = idx; sound("tick"); }
-      if (t < 1) {
-        luckyRaf = requestAnimationFrame(step);
-      } else {
-        luckySpinning = false;
-        finishSpin();
-      }
+      if (t < 1) luckyRaf = requestAnimationFrame(step);
+      else complete();
     };
+    // Sicherheitsnetz: Falls der Browser keine Frames liefert, endet der Lauf trotzdem und die Buttons werden frei
+    luckyGuard = setTimeout(complete, SPIN_MS + 900);
     luckyRaf = requestAnimationFrame(step);
   }
 
@@ -691,7 +700,7 @@
       localStorage.setItem("lr_mute", luckyMuted ? "1" : "0");
       paintMute();
     });
-    dlg.addEventListener("close", () => { cancelAnimationFrame(luckyRaf); luckySpinning = false; });
+    dlg.addEventListener("close", () => { cancelAnimationFrame(luckyRaf); clearTimeout(luckyGuard); luckySpinning = false; });
   }
 
   async function init() {
