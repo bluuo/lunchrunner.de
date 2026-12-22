@@ -83,8 +83,8 @@
     document.getElementById("introText").textContent = s.intro_text || "";
     document.getElementById("paymentText").textContent = s.payment_text || "";
     document.getElementById("priceNote").textContent = s.price_note || "";
-    document.getElementById("reweName").textContent = s.rewe_name || "REWE Lieferservice";
-    document.getElementById("reweAddress").textContent = s.rewe_address || "";
+    document.getElementById("shopName").textContent = s.shop_name || "Lieferservice";
+    document.getElementById("shopAddress").textContent = s.shop_address || "";
   }
 
   function renderStatus() {

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Lunchrunner · Zugang</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e5484d'/><text x='50' y='68' font-size='56' text-anchor='middle'>🥡</text></svg>">
+  <link rel="stylesheet" href="/styles.css?v=20261222">
+</head>
+<body>
+  <main class="gate">
+    <img class="header-img" src="/img/brand/header.webp" alt="Lunchrunner Lieferservice" width="2048" height="440">
+    <form class="panel gate-form" id="gateForm" autocomplete="off">
+      <h1>Zugang</h1>
+      <p class="muted small">Bitte das gemeinsame Passwort eingeben.</p>
+      <label class="field">Passwort
+        <input type="password" name="password" id="gatePassword" required autofocus>
+      </label>
+      <button class="btn primary block" type="submit" id="gateSubmit">Weiter</button>
+      <p class="small" id="gateError" role="alert" style="color:var(--accent);min-height:1.2em;margin:0"></p>
+    </form>
+  </main>
+  <script>
+    document.getElementById("gateForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("gateSubmit");
+      const err = document.getElementById("gateError");
+      btn.disabled = true; err.textContent = "";
+      try {
+        const res = await fetch("/api/site/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: document.getElementById("gatePassword").value }),
+        });
+        if (res.ok) { location.replace("/"); return; }
+        const data = await res.json().catch(() => ({}));
+        err.textContent = data.error || "Anmeldung fehlgeschlagen.";
+      } catch {
+        err.textContent = "Keine Verbindung. Bitte erneut versuchen.";
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

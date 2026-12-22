@@ -16,7 +16,7 @@
   <version>2.0.0</version>
   <packaging>jar</packaging>
   <name>lunchrunner-backend</name>
-  <description>Lunchrunner: Mittagsbestellung über REWE Lieferservice</description>
+  <description>Lunchrunner: Mittagsbestellung über einen Lieferdienst</description>
 
   <properties>
     <java.version>21</java.version>

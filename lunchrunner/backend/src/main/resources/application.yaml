@@ -30,6 +30,7 @@ spring:
 lunchrunner:
   timezone: ${LUNCHRUNNER_TIMEZONE:Europe/Berlin}
   ip-salt: ${LUNCHRUNNER_IP_SALT:change-me-in-portainer}
+  site-password: ${LUNCHRUNNER_SITE_PASSWORD:}
   upload-dir: ${LUNCHRUNNER_UPLOAD_DIR:/data/uploads}
   admin-role: lunchrunner-admin
   keycloak:

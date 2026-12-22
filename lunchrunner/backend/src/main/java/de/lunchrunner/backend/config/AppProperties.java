@@ -8,7 +8,8 @@ public record AppProperties(
         String ipSalt,
         String uploadDir,
         String adminRole,
-        Keycloak keycloak) {
+        Keycloak keycloak,
+        String sitePassword) {
 
     public record Keycloak(String issuer, String jwksUri) {}
 }
