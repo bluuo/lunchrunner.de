@@ -486,3 +486,14 @@ footer.site a:hover { color: var(--ink); }
 .lk-rarity { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--rc); }
 @keyframes lkpop { from { transform: scale(.92); opacity: 0; } to { transform: none; opacity: 1; } }
 .lk-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+
+/* ---------- Lucky-Popup: breiter ---------- */
+.lucky-dlg { width: min(1080px, calc(100% - 24px)); max-width: calc(100% - 24px); }
+.lk-body { padding: 28px 30px; }
+.lk-window { padding: 18px 0; }
+.lk-tile { flex-basis: 150px; width: 150px; }
+.lk-strip { gap: 10px; }
+.stars { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
+.stars span { color: #f5b301; letter-spacing: 2px; font-size: .95rem; }
+.stars small { color: var(--muted); font-size: .72rem; font-style: normal; }
