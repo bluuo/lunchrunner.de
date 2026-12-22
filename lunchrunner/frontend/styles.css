@@ -497,3 +497,13 @@ footer.site a:hover { color: var(--ink); }
 .stars { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; }
 .stars span { color: #f5b301; letter-spacing: 2px; font-size: .95rem; }
 .stars small { color: var(--muted); font-size: .72rem; font-style: normal; }
+
+
+/* ---------- Lucky-Button: neben der Suche im Sortiment ---------- */
+.search-row { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; }
+.search-row .search { flex: 1; min-width: 0; margin: 0; }
+.search-row .lucky-btn { flex: none; }
+@media (max-width: 560px) {
+  .search-row { flex-wrap: wrap; }
+  .search-row .lucky-btn { width: 100%; }
+}
