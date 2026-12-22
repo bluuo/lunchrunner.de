@@ -11,7 +11,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="brand" href="/"><span class="brand-dot">🥡</span> Lunchrunner</a>
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">L</span> Lunchrunner</a>
       <nav class="nav">
         <a href="#bestellen">Bestellen</a>
         <a href="#heute">Heute</a>
@@ -131,6 +131,11 @@
       </div>
     </form>
   </dialog>
+
+  <div class="cart-bar hidden" id="cartBar" role="region" aria-label="Warenkorb">
+    <div class="cb-text"><small id="cbCount">Warenkorb</small><strong id="cbTotal">0,00 €</strong></div>
+    <button class="btn" type="button" id="cbOpen">Ansehen</button>
+  </div>
 
   <footer class="site">
     <span>© Lunchrunner · Bestellformular für das Mittagessen.</span>

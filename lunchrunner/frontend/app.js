@@ -249,6 +249,13 @@
       wrap.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", () => cartAction(b.dataset.act, Number(b.dataset.i))));
     }
     document.getElementById("cartTotal").textContent = money.format(total);
+    const bar = document.getElementById("cartBar");
+    if (bar) {
+      const count = lines.reduce((sum, l) => sum + l.c.quantity, 0);
+      bar.classList.toggle("hidden", !lines.length);
+      document.getElementById("cbCount").textContent = `${count} Artikel`;
+      document.getElementById("cbTotal").textContent = money.format(total);
+    }
     const mine = !!state.mine;
     document.getElementById("cartTitle").textContent = mine ? "Deine Bestellung" : "Dein Warenkorb";
     document.getElementById("mineBadge").classList.toggle("hidden", !mine);
@@ -433,6 +440,7 @@
       renderCart();
     });
     document.getElementById("changeNameBtn").addEventListener("click", () => openNameDialog(null));
+    document.getElementById("cbOpen").addEventListener("click", () => document.getElementById("cart").scrollIntoView({ behavior: "smooth", block: "start" }));
     document.getElementById("nameForm").addEventListener("submit", (e) => {
       e.preventDefault();
       saveName(document.getElementById("nameInput").value.trim());
