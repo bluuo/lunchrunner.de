@@ -515,6 +515,179 @@
     });
   }
 
+  // ---------- Stimmen-Karussell ----------
+  function initCarousel() {
+    const track = document.getElementById("carTrack");
+    if (!track) return;
+    const slides = [...track.querySelectorAll(".car-slide")];
+    const dots = document.getElementById("carDots");
+    let idx = 0;
+    let timer = null;
+    dots.innerHTML = slides.map((_, i) => `<button type="button" aria-label="Stimme ${i + 1}"></button>`).join("");
+    const paintDots = () => [...dots.children].forEach((d, k) => d.classList.toggle("on", k === idx));
+    const go = (i) => {
+      idx = (i + slides.length) % slides.length;
+      track.scrollTo({ left: slides[idx].offsetLeft, behavior: "smooth" });
+      paintDots();
+    };
+    [...dots.children].forEach((d, i) => d.addEventListener("click", () => go(i)));
+    document.getElementById("carPrev").addEventListener("click", () => go(idx - 1));
+    document.getElementById("carNext").addEventListener("click", () => go(idx + 1));
+    const stop = () => clearInterval(timer);
+    const start = () => { stop(); timer = setInterval(() => go(idx + 1), 6500); };
+    track.addEventListener("pointerenter", stop);
+    track.addEventListener("pointerleave", start);
+    track.addEventListener("scroll", () => {
+      const step = slides[1] ? slides[1].offsetLeft - slides[0].offsetLeft : track.clientWidth;
+      const near = Math.round(track.scrollLeft / step);
+      if (near !== idx && near >= 0 && near < slides.length) { idx = near; paintDots(); }
+    }, { passive: true });
+    paintDots();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) start();
+  }
+
+  // ---------- I'm Feeling Lucky (Case-Opening) ----------
+  const TILE = 140, TILE_CENTER = 66, WIN_INDEX = 40, STRIP_LEN = 50, SPIN_MS = 5200;
+  const RARITY = [
+    { name: "Verbraucher", color: "#9aa3b5" },
+    { name: "Industriell", color: "#3b82f6" },
+    { name: "Militär", color: "#8b5cf6" },
+    { name: "Eingeschränkt", color: "#ec4899" },
+    { name: "Geheim", color: "#ef4444" },
+    { name: "Verdeckt", color: "#eab308" },
+  ];
+  const rarityOf = (price) => {
+    const p = Number(price);
+    return p < 1 ? 0 : p < 2 ? 1 : p < 3 ? 2 : p < 4.5 ? 3 : p < 6 ? 4 : 5;
+  };
+  let luckyAudio = null;
+  let luckyMuted = localStorage.getItem("lr_mute") === "1";
+  let luckyRaf = 0, luckyPicked = null, luckySpinning = false, luckyLastIdx = -1;
+
+  function sound(kind) {
+    if (luckyMuted) return;
+    try {
+      luckyAudio ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (luckyAudio.state === "suspended") luckyAudio.resume();
+      const t0 = luckyAudio.currentTime;
+      const tone = (freq, start, dur, type, vol) => {
+        const o = luckyAudio.createOscillator();
+        const g = luckyAudio.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(vol, t0 + start);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + start + dur);
+        o.connect(g);
+        g.connect(luckyAudio.destination);
+        o.start(t0 + start);
+        o.stop(t0 + start + dur + 0.02);
+      };
+      if (kind === "tick") tone(1500, 0, 0.035, "square", 0.04);
+      if (kind === "win") [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, i * 0.08, 0.3, "triangle", 0.16));
+    } catch { /* ohne Audio bleibt die Animation stumm */ }
+  }
+
+  function luckyPool() {
+    return state.products.filter((p) => !(p.options?.groups || []).some((g) => g.required));
+  }
+
+  function tileHtml(p) {
+    const r = RARITY[rarityOf(p.price)];
+    const img = p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy">` : "🥗";
+    return `<div class="lk-tile" style="--rc:${r.color}"><div class="lk-img">${img}</div><div class="lk-name">${esc(p.name)}</div><div class="lk-price">${money.format(p.price)}</div></div>`;
+  }
+
+  function buildStrip(winner) {
+    const pool = luckyPool();
+    const strip = document.getElementById("luckyStrip");
+    const tiles = [];
+    for (let i = 0; i < STRIP_LEN; i++) {
+      tiles.push(i === WIN_INDEX ? winner : pool[Math.floor(Math.random() * pool.length)]);
+    }
+    strip.innerHTML = tiles.map(tileHtml).join("");
+    strip.style.transform = "translateX(0px)";
+  }
+
+  function setLuckyButtons(enabled) {
+    document.getElementById("luckyAgain").disabled = !enabled;
+    document.getElementById("luckyAdd").disabled = !enabled;
+  }
+
+  function spin() {
+    if (luckySpinning) return;
+    const pool = luckyPool();
+    if (!pool.length) { toast("Keine Produkte ohne Pflichtauswahl verfügbar", true); return; }
+    luckyPicked = pool[Math.floor(Math.random() * pool.length)];
+    const strip = document.getElementById("luckyStrip");
+    const half = strip.parentElement.clientWidth / 2;
+    buildStrip(luckyPicked);
+    document.getElementById("luckyResult").innerHTML = "";
+    setLuckyButtons(false);
+    const jitter = Math.round((Math.random() - 0.5) * 60);
+    const target = half - (WIN_INDEX * TILE + TILE_CENTER) + jitter;
+    const t0 = performance.now();
+    luckySpinning = true;
+    luckyLastIdx = -1;
+    const step = (now) => {
+      const t = Math.min(1, (now - t0) / SPIN_MS);
+      const pos = target * (1 - Math.pow(1 - t, 4));
+      strip.style.transform = `translateX(${pos}px)`;
+      const idx = Math.floor((half - pos) / TILE);
+      if (idx !== luckyLastIdx) { luckyLastIdx = idx; sound("tick"); }
+      if (t < 1) {
+        luckyRaf = requestAnimationFrame(step);
+      } else {
+        luckySpinning = false;
+        finishSpin();
+      }
+    };
+    luckyRaf = requestAnimationFrame(step);
+  }
+
+  function finishSpin() {
+    const r = RARITY[rarityOf(luckyPicked.price)];
+    document.getElementById("luckyStrip").children[WIN_INDEX]?.classList.add("win");
+    document.getElementById("luckyResult").innerHTML =
+      `<div class="lk-won" style="--rc:${r.color}"><span class="lk-rarity">${r.name}</span><b>${esc(luckyPicked.name)}</b><span class="muted small">${money.format(luckyPicked.price)} · ${esc(luckyPicked.unit)}</span></div>`;
+    sound("win");
+    setLuckyButtons(true);
+  }
+
+  function luckyAdd() {
+    if (!luckyPicked) return;
+    const existing = state.cart.find((c) => c.productId === luckyPicked.id && !Object.keys(c.selections).length);
+    if (existing) existing.quantity = Math.min(20, existing.quantity + 1);
+    else state.cart.push({ productId: luckyPicked.id, quantity: 1, selections: {} });
+    saveCart();
+    renderCart();
+    toast(`Glück gehabt: ${luckyPicked.name} im Warenkorb`);
+    document.getElementById("luckyDialog").close();
+  }
+
+  function bindLucky() {
+    const dlg = document.getElementById("luckyDialog");
+    const muteBtn = document.getElementById("luckyMute");
+    const paintMute = () => {
+      muteBtn.textContent = luckyMuted ? "🔇" : "🔊";
+      muteBtn.setAttribute("aria-label", luckyMuted ? "Ton an" : "Ton aus");
+    };
+    paintMute();
+    document.getElementById("luckyBtn").addEventListener("click", () => {
+      if (!state.products.length) return;
+      if (!dlg.open) dlg.showModal();
+      spin();
+    });
+    document.getElementById("luckyAgain").addEventListener("click", spin);
+    document.getElementById("luckyAdd").addEventListener("click", luckyAdd);
+    document.getElementById("luckyClose").addEventListener("click", () => dlg.close());
+    muteBtn.addEventListener("click", () => {
+      luckyMuted = !luckyMuted;
+      localStorage.setItem("lr_mute", luckyMuted ? "1" : "0");
+      paintMute();
+    });
+    dlg.addEventListener("close", () => { cancelAnimationFrame(luckyRaf); luckySpinning = false; });
+  }
+
   async function init() {
     bind();
     renderCart();

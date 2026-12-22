@@ -7,7 +7,7 @@
   <meta name="description" content="Mittagessen bequem bestellen. Bestellung, Einkaufsliste und Preise an einem Ort.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23e5484d'/><text x='50' y='68' font-size='56' text-anchor='middle'>🥡</text></svg>">
   <script>try{var t=localStorage.getItem("lr_theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
-  <link rel="stylesheet" href="/styles.css?v=20261223b">
+  <link rel="stylesheet" href="/styles.css?v=20261223c">
 </head>
 <body>
   <header class="topbar">
@@ -26,7 +26,8 @@
 
   <main class="container">
     <div class="stack">
-      <section class="brand-hero" id="start"><img class="header-img" src="/img/brand/header.webp" alt="Lunchrunner Lieferservice: Essen holen lassen statt Pause verplempern. Jeden Dienstag und Mittwoch, Bestellung bis 11:30 Uhr." width="2048" height="440"><div class="brand-status"><span id="windowPill" class="pill closed">Lade …</span><h1 id="heroTitle">Mittagessen bestellen</h1></div><p id="introText" class="muted">…</p><div class="steps"><div class="step"><b>1</b><span>Name bestätigen. Beim nächsten Besuch erkennen wir dich wieder.</span></div><div class="step"><b>2</b><span>Produkte mit Optionen und Menge in den Warenkorb legen. Der Preis ist sofort sichtbar.</span></div><div class="step"><b>3</b><span>Bestellung absenden. Du kannst sie bis Annahmeschluss ändern oder löschen.</span></div></div></section>
+      <section class="brand-hero" id="start"><img class="header-img" src="/img/brand/header.webp" alt="Lunchrunner Lieferservice: Essen holen lassen statt Pause verplempern. Jeden Dienstag und Mittwoch, Bestellung bis 11:30 Uhr." width="2048" height="440"><div class="brand-status"><span id="windowPill" class="pill closed">Lade …</span>
+          <button type="button" class="btn primary lucky-btn" id="luckyBtn">🎲 I’m Feeling Lucky</button><h1 id="heroTitle">Mittagessen bestellen</h1></div><p id="introText" class="muted">…</p><div class="steps"><div class="step"><b>1</b><span>Name bestätigen. Beim nächsten Besuch erkennen wir dich wieder.</span></div><div class="step"><b>2</b><span>Produkte mit Optionen und Menge in den Warenkorb legen. Der Preis ist sofort sichtbar.</span></div><div class="step"><b>3</b><span>Bestellung absenden. Du kannst sie bis Annahmeschluss ändern oder löschen.</span></div></div></section>
 
       <div class="grid-main" id="bestellen">
         <section>
@@ -79,30 +80,31 @@
         <div id="summary"></div>
       </section>
 
-      <section class="fiction panel" id="erfahrungen" aria-labelledby="fictionTitle">
-        <div class="section-head"><div><h2 id="fictionTitle">Stimmen aus dem Büro</h2><p class="muted small">Erfunden und als Satire gemeint. Die Namen gehören zu Zeichnungen, keine Person existiert, und es sind keine echten Bewertungen.</p></div></div>
-        <div class="fiction-row">
-          <article class="fiction-card"><img src="/img/fiction/charakter-01.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Die Currywurst hat mich gerettet. Ich war am Dienstag schon bei Tag drei ohne Mittag.“</p><b>Captain Currywurst</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-02.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Bestellt, bezahlt, gegessen, und die Mittagspause war sogar länger als die Bestellung.“</p><b>Frau Sandwich-Schmidt</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-03.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich habe nichts geliefert, aber ich kenne alle Brötchensorten jetzt auswendig.“</p><b>Ottokar der Lieferbote</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-04.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Wissenschaftlich belegt: Wer um 11:29 Uhr bestellt, ist um 11:31 Uhr ein anderer Mensch.“</p><b>Dr. Pausenbrot</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-05.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich wollte nur eine Brezel. Jetzt habe ich einen Warenkorb mit sieben Dingen. Danke.“</p><b>Bernd die Brezel</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-06.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Der Preisvergleich ist gefährlich. Ich habe mich bei 0,69 € für die Stange verliebt.“</p><b>Lisa Laugenstange</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-07.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Die Optionen sind so gut, dass ich jetzt mit Sauce bestelle, obwohl ich keine Sauce mag.“</p><b>Mathilde Mortadella</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-08.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Zwei Wochen lang Salat bestellt, dann gemerkt, dass Salat nur ein Umweg ist.“</p><b>Kevin vom Kühlregal</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-09.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich bin 92 und habe trotzdem den Warenkorb verstanden. Das ist für mich Technik-Bestnote.“</p><b>Oma Gerda (erfunden)</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-10.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Burrito, Wrap, Rolle: Alles Verpackung, aber das Gefühl bleibt beim Auspacken gleich.“</p><b>Sir Wrap-a-Lot</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-11.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich habe die Einkaufsliste gesehen und verstehe jetzt, warum der Lunchrunner so müde guckt.“</p><b>Ninja-Nudel</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-12.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Mein Lieblingsfeature: der Button für den Warenkorb. Er ist rot. Rot macht hungrig.“</p><b>Herr Pizzaschnitte</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-13.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich habe zehn Jahre gezögert und dann in fünf Minuten bestellt. Das ist Fortschritt.“</p><b>Tante Burrito</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-14.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Der Salat hört mich, wenn ich auf Favorit klicke. Ich habe es getestet. Er hat geseufzt.“</p><b>Der Salat-Flüsterer</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-15.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich mag die Idee, dass Preise zum Bestellzeitpunkt gelten. So bleibt die Stimmung im Büro gleich.“</p><b>Gustav Gulasch</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-16.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Schärfe in den Optionen, Schärfe im Büro. Bitte das Feature für die Teeküche.“</p><b>Doris Döner-Dynamit</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-17.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich habe nach Thunfisch gesucht, die Suche hat Thunfisch gefunden. Ich bin tief bewegt.“</p><b>Toni Thunfisch</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-18.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Die Bowl-Farbe ist grün. Das kann man auch als Ausrede nehmen. Ich nehme sie.“</p><b>Bärbel Bowl</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-19.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Ich habe das Bestellfenster um 11:30 Uhr verpasst und bin trotzdem traurig, dass es zu ist.“</p><b>Ritter Rührei</b></div></article>
-          <article class="fiction-card"><img src="/img/fiction/charakter-20.svg" alt="Zeichnung eines erfundenen Charakters" width="100" height="100" loading="lazy"><div class="fc-body"><span class="tag">fiktiv</span><p>„Fünf Sterne, weil die Seite schneller lädt als die Ausrede, warum ich nichts bestellt habe.“</p><b>Pfannkuchen-Paul</b></div></article>
+      <section class="reviews panel" id="erfahrungen" aria-labelledby="revTitle">
+        <div class="section-head"><div><h2 id="revTitle">Was die Leute so sagen</h2><p class="muted small">Satire. Die Figuren sind Zeichnungen, die Sprüche sind erfunden und ironisch gemeint.</p></div><div class="car-ctrl"><button type="button" class="btn small" id="carPrev" aria-label="Vorherige Stimme">‹</button><button type="button" class="btn small" id="carNext" aria-label="Nächste Stimme">›</button></div></div>
+        <div class="car-track" id="carTrack">
+          <article class="car-slide"><img src="/img/fiction/charakter-01.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Super Preis-Leistung. Für das Geld bekomme ich so viel Mittagessen, dass ich erst jetzt verstehe, warum mein Schreibtisch Krümel trägt.“</p><p class="who">Brötchen-Bernd <span>– Senior Mittagspausen-Ingenieur</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-02.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Ich habe 14 Jahre selbst Brötchen geschmiert. Jetzt klicke ich zweimal und fühle mich trotzdem schuldig. Großartige Arbeit.“</p><p class="who">Sabine K. <span>– Teamleiterin für Dinge, die schon erledigt sind</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-03.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Die Favoriten haben mein Leben verändert. Jetzt weiß das Gerät, was ich will, und ich weiß es immer noch nicht.“</p><p class="who">Dr. Döner <span>– Bestellsoziologe</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-04.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Das Bestellfenster schließt um 11:30. Ich bin um 11:31 hungrig. Das Problem ist offensichtlich nicht die Seite.“</p><p class="who">Ritter Rührei <span>– Chefredakteur der Hungerliste</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-05.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Die Einkaufsliste hat mich zum Vegetarier gemacht. Aus Angst vor der Mortadella. Sehr übersichtlich, sehr gruselig.“</p><p class="who">Herr Salat (vorübergehend) <span>– Unternehmensberater für Blattgemüse</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-06.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Ich habe nach „Brot“ gesucht und bekam Brötchen, Brezel und eine Lebensentscheidung. Die Suche ist ehrlich.“</p><p class="who">Kevin vom Kühlregal <span>– Recherche-Experte</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-07.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Kollegen sagen, die Seite sei zu einfach. Ich habe 92 Produkte gescrollt und fühle mich wie nach einer Zwischenprüfung.“</p><p class="who">Gerda <span>– Hobby-Gleitzeit-Expertin</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-08.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Ich habe den Glücksbutton gedrückt. Er gab mir ein Produkt, das ich nie bestellt hätte. Das Leben hat mich wieder überrascht.“</p><p class="who">Lukas Lotterie <span>– Zufallsbeauftragter</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-09.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Der Dunkelmodus ist so gut, dass man die Krümel nicht mehr sieht. Das nenne ich Fortschritt im Büro.“</p><p class="who">Pixel-Paula <span>– UI-Designerin im Ruhestand</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-10.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Ich wollte nur eine Brezel bestellen. Der Warenkorb wusste heute zwei Dinge, die ich nicht zugegeben hatte. Gefährlich gut.“</p><p class="who">Bernd die Brezel <span>– Sprecher seiner eigenen Gelüste</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-11.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Preise gelten zum Bestellzeitpunkt. Das heißt, ich kann um 11:29 Uhr noch geizig sein. Herzlichen Dank dafür.“</p><p class="who">Geizhals Gustav <span>– Finanzvorstand der Mittagskasse</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-12.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Die Seite lädt schneller als meine Entscheidung zwischen Burrito und Wrap. Das ist mein persönlicher Rekord.“</p><p class="who">Tante Burrito <span>– Dauerunentschlossene</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-13.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Ich habe die Mittagessen im Büro verdoppelt. Die Anzahl der Teammitglieder ist gleich geblieben. Vielleicht Zufall.“</p><p class="who">Doris Döner-Dynamit <span>– Dezernentin für Nachschlag</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-14.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Bestellt, bezahlt, gegessen. Dazwischen war keine Zeit für ein schlechtes Gewissen. Das nennt man Work-Life-Balance.“</p><p class="who">Frau Sandwich-Schmidt <span>– Coach für Mittagspausen-Management</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-15.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Das Formular hat mehr Pflichtfelder als mein Mietvertrag. Ich liebe es, weil es mir ehrlich sagt, dass ich mich entscheiden muss.“</p><p class="who">Mathilde Mortadella <span>– Ausbilderin für Entscheidungsstress</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-16.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Der Dienstag war ein Erfolg, die Bestellung hat geklappt. Dann kam der Mittwoch, und die Kantine war Vergangenheit.“</p><p class="who">Ottokar <span>– Stadtteilkenner und Lieferbote a. D.</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-17.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Das Logo ist ein L. Das steht für Lunchrunner, Lieferung oder Liebe zu Laugenstangen. Ich wähle Laugenstangen.“</p><p class="who">Lisa Laugenstange <span>– Markendeuterin</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-18.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Dunkelmodus eingeschaltet, damit die Augen nach dem Frustfett nicht so brennen. Good design, weiter so.“</p><p class="who">Sir Wrap-a-Lot <span>– Lichtdesign-Ritter</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-19.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Kein Konto nötig, die Seite erkennt mich über Gerät und Netz. Das ist Komfort oder Überwachung. Ich klicke trotzdem weiter.“</p><p class="who">Der Salat-Flüsterer <span>– Verwalter meines Bauchgefühls</span></p></div></article>
+          <article class="car-slide"><img src="/img/fiction/charakter-20.svg" alt="" width="96" height="96" loading="lazy"><div><p class="quote">„Fünf Sterne, weil ich nicht mehr auf der Einkaufsliste stehen musste. Dann habe ich selbst bestellt, und jetzt bin ich das Problem.“</p><p class="who">Pfannkuchen-Paul <span>– Freiwilliger Hungerhelfer</span></p></div></article>
         </div>
+        <div class="car-dots" id="carDots"></div>
       </section>
 
       <div class="info-grid" id="hinweise">
@@ -140,6 +142,23 @@
     </div>
   </main>
 
+  <dialog id="luckyDialog" class="lucky-dlg" aria-labelledby="luckyTitle">
+    <div class="lk-body">
+      <div class="lk-head">
+        <h2 id="luckyTitle">I’m Feeling Lucky</h2>
+        <button type="button" class="btn ghost small" id="luckyMute" aria-label="Ton aus">🔊</button>
+      </div>
+      <p class="muted small">Eine Kiste, ein Produkt. Ohne Pflichtauswahl, du legst es direkt in den Warenkorb.</p>
+      <div class="lk-window"><div class="lk-marker"></div><div class="lk-strip" id="luckyStrip"></div></div>
+      <div id="luckyResult"></div>
+      <div class="lk-actions">
+        <button type="button" class="btn ghost" id="luckyClose">Schließen</button>
+        <button type="button" class="btn" id="luckyAgain" disabled>Nochmal</button>
+        <button type="button" class="btn primary" id="luckyAdd" disabled>In den Warenkorb</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="nameDialog">
     <form method="dialog" class="dlg" id="nameForm">
       <h2 id="nameTitle">Wie heißt du?</h2>
@@ -171,7 +190,7 @@
     <span><a href="/impressum">Impressum</a> · <a href="/datenschutz">Datenschutz</a></span>
   </footer>
 
-  <script src="/util.js?v=20261223b"></script>
-  <script src="/app.js?v=20261223b"></script>
+  <script src="/util.js?v=20261223c"></script>
+  <script src="/app.js?v=20261223c"></script>
 </body>
 </html>
