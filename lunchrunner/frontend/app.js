@@ -595,7 +595,7 @@
 
   function tileHtml(p) {
     const r = RARITY[rarityOf(p.price)];
-    const img = p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="" loading="lazy">` : "🥗";
+    const img = p.imageUrl ? `<img src="${esc(p.imageUrl)}" alt="">` : "🥗";
     return `<div class="lk-tile" style="--rc:${r.color}"><div class="lk-img">${img}</div><div class="lk-name">${esc(p.name)}</div><div class="lk-price">${money.format(p.price)}</div></div>`;
   }
 
