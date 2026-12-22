@@ -92,7 +92,7 @@
   function logout() {
     sessionStorage.removeItem(TOKEN_KEY);
     token = null;
-    showLogin();
+    location.replace("/");
   }
 
   // ---------- API mit Token ----------
@@ -426,7 +426,8 @@
       return;
     }
     if (!token) {
-      showLogin();
+      // Keine Zwischenseite: direkt zur Keycloak-Anmeldung
+      login().catch((e) => showLogin(e.message));
       return;
     }
     try {
