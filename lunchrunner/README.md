@@ -60,3 +60,5 @@ Die IP-Adresse wird nie gespeichert, nur gesalzen gehasht. Die Gerätekennung li
 ## Offene Platzhalter
 
 `frontend/impressum.html` und `frontend/datenschutz.html` enthalten markierte Platzhalter (Straße, PLZ, Löschfrist).
+
+<!-- Deploy-Test 10:34:24 -->
